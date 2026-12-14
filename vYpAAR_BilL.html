@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill — Complete Custom Billing & Studio Suite</title>
+  <title>VyaparBill — Market-Ready Custom Billing & Studio Suite</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -78,9 +78,7 @@
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
-    }
+    button:active { transform: scale(0.98); }
 
     .btn-primary { background: #2563eb; color: #ffffff; }
     .btn-success { background: #16a34a; color: #ffffff; }
@@ -141,10 +139,10 @@
 
     .container {
       display: grid;
-      grid-template-columns: 550px 1fr;
+      grid-template-columns: 555px 1fr;
       gap: 20px;
       padding: 20px;
-      max-width: 1660px;
+      max-width: 1680px;
       margin: 0 auto;
     }
 
@@ -273,7 +271,7 @@
     }
 
     .rate-list-items {
-      max-height: 160px;
+      max-height: 155px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -418,6 +416,19 @@
       margin-bottom: 6px;
     }
 
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .st-paid { background: #dcfce7; color: #166534; }
+    .st-partial { background: #fef3c7; color: #92400e; }
+    .st-due { background: #fee2e2; color: #991b1b; }
+
     .party-box {
       display: flex;
       justify-content: space-between;
@@ -496,7 +507,7 @@
     }
 
     .totals-box {
-      width: 295px;
+      width: 310px;
       font-size: 13px;
     }
 
@@ -512,6 +523,14 @@
       color: var(--accent);
       border-top: 2px solid #0f172a;
       padding-top: 8px;
+      margin-top: 4px;
+    }
+
+    .balance-due-row {
+      font-weight: 700;
+      color: #991b1b;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 6px;
       margin-top: 4px;
     }
 
@@ -592,7 +611,7 @@
   <header>
     <div class="brand-title">
       <h1>VyaparBill Studio</h1>
-      <span class="brand-pill">1g – 10,000kg Ready</span>
+      <span class="brand-pill">Market Ready</span>
     </div>
     <div class="actions">
       <button class="btn-success" onclick="saveCurrentShopProfile()">Save Shop</button>
@@ -708,6 +727,24 @@
           <button type="button" class="btn-mini" onclick="applyDefaultToAll('tax')">Apply to All</button>
         </div>
       </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Tax Display on Bill</label>
+          <select id="taxDisplayMode" onchange="render()">
+            <option value="total">Combined Tax</option>
+            <option value="cgst_sgst">Split CGST + SGST (50/50)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Payment Mode</label>
+          <select id="paymentMode" onchange="render()">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+      </div>
 
       <div class="section-title">4. Social Media (Auto Promo on Bill)</div>
       <div class="grid-2">
@@ -785,12 +822,28 @@
       </div>
       <button class="btn-add" onclick="addItem()">+ Add Blank Line</button>
 
-      <div class="section-title">8. Care / Aftercare Note (Shown on Bill)</div>
+      <div class="section-title">8. Payment Status & Advance / Due</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Payment Status</label>
+          <select id="paymentStatus" onchange="syncPaymentStatus()">
+            <option value="Paid" selected>Paid (Full)</option>
+            <option value="Partial">Partial / Advance</option>
+            <option value="Due">Due / Udhaar</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Amount Paid / Advance (₹)</label>
+          <input type="number" id="amountPaid" min="0" step="any" value="0" oninput="render()" />
+        </div>
+      </div>
+
+      <div class="section-title">9. Care / Aftercare Note (Shown on Bill)</div>
       <div class="field">
         <textarea id="careNote" placeholder="e.g. Tattoo aftercare or hair/skin care instructions..." oninput="render()"></textarea>
       </div>
 
-      <div class="section-title">9. Interesting Footer Note (Shown on Bill)</div>
+      <div class="section-title">10. Interesting Footer Note (Shown on Bill)</div>
       <div class="field">
         <label>Pick a Catchy Footer Suggestion</label>
         <select id="footerPresetSelect" onchange="applyFooterSuggestion()">
@@ -826,10 +879,9 @@
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_complete_v1";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_complete_v1";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_market_v1";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_market_v1";
 
-    // Quantity bounds in kg: minimum 1g = 0.001 kg, maximum 10,000 kg
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
 
@@ -874,22 +926,20 @@
     updateModeLabels();
     renderRateList();
     renderItemInputs();
-    render();
+    syncPaymentStatus();
 
     function toKgFactor(unit) {
-      if (unit === "g") return 0.001;
-      return 1; // 'kg' or non-weight units ('pcs', 'hr', 'sess') normalize directly
+      return unit === "g" ? 0.001 : 1;
     }
 
     function getMinQtyForUnit(unit) {
-      return unit === "g" ? 1 : MIN_QTY_KG; // 1g or 0.001 kg
+      return unit === "g" ? 1 : MIN_QTY_KG;
     }
 
     function getMaxQtyForUnit(unit) {
-      return unit === "g" ? MAX_QTY_KG * 1000 : MAX_QTY_KG; // 10,000,000g or 10,000 kg
+      return unit === "g" ? MAX_QTY_KG * 1000 : MAX_QTY_KG;
     }
 
-    // Clamps quantity to [1g, 10000kg] in kg equivalent, returning value in the item's unit
     function clampQtyToLimits(rawQty, unit) {
       const num = parseFloat(rawQty);
       const minInUnit = getMinQtyForUnit(unit);
@@ -945,7 +995,38 @@
         return { ...it, ...p };
       });
       const grandTotal = subtotal - totalDiscount + totalTax;
-      return { subtotal, totalDiscount, totalTax, grandTotal, lineDetails };
+
+      const status = document.getElementById("paymentStatus").value || "Paid";
+      const paidInput = document.getElementById("amountPaid");
+      let paidAmt = parseFloat(paidInput.value) || 0;
+
+      if (status === "Paid") {
+        paidAmt = grandTotal;
+      } else if (status === "Due") {
+        paidAmt = 0;
+      } else {
+        paidAmt = Math.min(Math.max(paidAmt, 0), grandTotal);
+      }
+
+      const balanceDue = Math.max(grandTotal - paidAmt, 0);
+      return { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails };
+    }
+
+    function syncPaymentStatus() {
+      const status = document.getElementById("paymentStatus").value;
+      const paidInput = document.getElementById("amountPaid");
+      const { grandTotal } = calculateTotals();
+
+      if (status === "Paid") {
+        paidInput.value = grandTotal.toFixed(2);
+        paidInput.disabled = true;
+      } else if (status === "Due") {
+        paidInput.value = "0";
+        paidInput.disabled = true;
+      } else {
+        paidInput.disabled = false;
+      }
+      render();
     }
 
     function shareOnWhatsApp() {
@@ -954,17 +1035,25 @@
       const billNo = document.getElementById("billNo").value.trim() || "INV-001";
       const billDate = document.getElementById("billDate").value || "-";
       const custName = document.getElementById("custName").value.trim() || "Client";
+      const paymentMode = document.getElementById("paymentMode").value;
+      const taxDisplayMode = document.getElementById("taxDisplayMode").value;
       const upiId = document.getElementById("upiId").value.trim();
       const socialPlatform = document.getElementById("socialPlatform").value;
       const socialHandle = document.getElementById("socialHandle").value.trim();
       const careNote = document.getElementById("careNote").value.trim();
       const footerNote = document.getElementById("footerNote").value.trim();
 
-      const { subtotal, totalDiscount, totalTax, grandTotal, lineDetails } = calculateTotals();
+      const { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
 
       const linesText = lineDetails
         .map((it, idx) => `${idx + 1}. ${it.name || "Item"} (${it.qty} ${it.unit} @ ₹${it.effectiveRate.toFixed(2)}) = ₹${it.lineTotal.toFixed(2)}`)
         .join("\n");
+
+      const taxText = totalTax > 0
+        ? (taxDisplayMode === "cgst_sgst"
+          ? `CGST + SGST: +₹${(totalTax / 2).toFixed(2)} + ₹${(totalTax / 2).toFixed(2)} (+₹${totalTax.toFixed(2)})`
+          : `Tax: +₹${totalTax.toFixed(2)}`)
+        : "";
 
       const parts = [
         `*${shopName}*`,
@@ -976,9 +1065,10 @@
         "------------------",
         `Subtotal: ₹${subtotal.toFixed(2)}`,
         totalDiscount > 0 ? `Discount: -₹${totalDiscount.toFixed(2)}` : "",
-        totalTax > 0 ? `Tax: +₹${totalTax.toFixed(2)}` : "",
+        taxText,
         `*Grand Total: ₹${grandTotal.toFixed(2)}*`,
-        upiId ? `Pay via UPI: ${upiId}` : "",
+        `Status: *${status}* (${paymentMode}) | Paid: ₹${paidAmt.toFixed(2)}${balanceDue > 0 ? ` | Due: ₹${balanceDue.toFixed(2)}` : ""}`,
+        upiId && balanceDue > 0 ? `Pay via UPI: ${upiId}` : "",
         careNote ? `\n*Care Note:* ${careNote}` : "",
         footerNote ? `\n${footerNote}` : "",
         socialPlatform && socialHandle ? `${socialPlatform}: ${socialHandle}` : ""
@@ -1336,6 +1426,8 @@
         defaultRate: parseFloat(document.getElementById("defaultRate").value) || 0,
         defaultDisc: parseFloat(document.getElementById("defaultDisc").value) || 0,
         defaultTax: parseFloat(document.getElementById("defaultTax").value) || 0,
+        taxDisplayMode: document.getElementById("taxDisplayMode").value,
+        paymentMode: document.getElementById("paymentMode").value,
         socialPlatform: document.getElementById("socialPlatform").value,
         socialHandle: document.getElementById("socialHandle").value.trim(),
         socialCta: document.getElementById("socialCta").value.trim(),
@@ -1391,6 +1483,8 @@
       document.getElementById("defaultRate").value = shop.defaultRate ?? 100;
       document.getElementById("defaultDisc").value = shop.defaultDisc ?? 0;
       document.getElementById("defaultTax").value = shop.defaultTax ?? 0;
+      document.getElementById("taxDisplayMode").value = shop.taxDisplayMode || "total";
+      document.getElementById("paymentMode").value = shop.paymentMode || "UPI";
       document.getElementById("socialPlatform").value = shop.socialPlatform || "";
       document.getElementById("socialHandle").value = shop.socialHandle || "";
       document.getElementById("socialCta").value = shop.socialCta || "";
@@ -1411,13 +1505,15 @@
       document.getElementById("defaultRate").value = 100;
       document.getElementById("defaultDisc").value = 0;
       document.getElementById("defaultTax").value = 0;
+      document.getElementById("paymentStatus").value = "Paid";
+      document.getElementById("paymentMode").value = "UPI";
       currentLogoData = "";
     }
 
     function newBlankShop() {
       document.getElementById("savedShopsSelect").value = "";
       resetShopFields();
-      render();
+      syncPaymentStatus();
     }
 
     function deleteSelectedShop() {
@@ -1499,8 +1595,7 @@
 
     function finalizeQty(idx, rawVal) {
       if (!items[idx]) return;
-      const clamped = clampQtyToLimits(rawVal, items[idx].unit || "kg");
-      items[idx].qty = clamped;
+      items[idx].qty = clampQtyToLimits(rawVal, items[idx].unit || "kg");
       renderItemInputs();
       render();
     }
@@ -1544,6 +1639,8 @@
       const shopAddress = document.getElementById("shopAddress").value;
       const shopTaxId = document.getElementById("shopTaxId").value;
       const formatClass = document.getElementById("formatSelect").value;
+      const taxDisplayMode = document.getElementById("taxDisplayMode").value;
+      const paymentMode = document.getElementById("paymentMode").value;
       const upiId = document.getElementById("upiId").value.trim();
       const socialPlatform = document.getElementById("socialPlatform").value;
       const socialHandle = document.getElementById("socialHandle").value.trim();
@@ -1560,7 +1657,9 @@
       const colQty = currentPreset === "tattoo" ? "Sess/Qty" : (billingMode === "service" ? "Hrs/Unit" : "Qty");
       const colRate = billingMode === "service" || currentPreset === "tattoo" ? "Charge" : "Rate";
 
-      const { subtotal, totalDiscount, totalTax, grandTotal, lineDetails } = calculateTotals();
+      const { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
+
+      const statusBadgeClass = status === "Paid" ? "st-paid" : (status === "Partial" ? "st-partial" : "st-due");
 
       const rowsHtml = lineDetails.map((it, i) => {
         const isService = it.type === "service";
@@ -1578,16 +1677,36 @@
         `;
       }).join("");
 
+      const taxRowsHtml = taxDisplayMode === "cgst_sgst"
+        ? `
+          <div class="totals-row"><span>CGST</span><span>+${(totalTax / 2).toFixed(2)}</span></div>
+          <div class="totals-row"><span>SGST</span><span>+${(totalTax / 2).toFixed(2)}</span></div>
+        `
+        : `<div class="totals-row"><span>Tax</span><span>+${totalTax.toFixed(2)}</span></div>`;
+
       let qrHtml = "";
-      if (upiId && grandTotal > 0) {
+      const qrAmount = balanceDue > 0 ? balanceDue : grandTotal;
+      if (upiId && qrAmount > 0 && status !== "Paid") {
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${qrAmount.toFixed(2)}&cu=INR`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
+        qrHtml = `
+          <div class="qr-box">
+            <img src="${qrImgUrl}" alt="UPI QR Code" />
+            <div>
+              <div style="font-weight:700;">Scan & Pay ₹${qrAmount.toFixed(2)}</div>
+              <div style="font-size:11px;color:#475569;">${escapeHtml(upiId)}</div>
+            </div>
+          </div>
+        `;
+      } else if (upiId && grandTotal > 0 && paymentMode === "UPI") {
         const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${grandTotal.toFixed(2)}&cu=INR`;
         const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
         qrHtml = `
           <div class="qr-box">
             <img src="${qrImgUrl}" alt="UPI QR Code" />
             <div>
-              <div style="font-weight:700;">Scan & Pay ₹${grandTotal.toFixed(2)}</div>
-              <div style="font-size:11px;color:#475569;">${escapeHtml(upiId)}</div>
+              <div style="font-weight:700;">UPI ID: ${escapeHtml(upiId)}</div>
+              <div style="font-size:11px;color:#475569;">Paid via ${escapeHtml(paymentMode)}</div>
             </div>
           </div>
         `;
@@ -1625,7 +1744,8 @@
           <div class="inv-meta">
             <span class="inv-badge">${currentPreset === "tattoo" ? "STUDIO RECEIPT" : "INVOICE"}</span><br>
             <strong>No:</strong> ${escapeHtml(billNo)}<br>
-            <strong>Date:</strong> ${escapeHtml(billDate || "-")}
+            <strong>Date:</strong> ${escapeHtml(billDate || "-")}<br>
+            <span class="status-pill ${statusBadgeClass}">${escapeHtml(status)} • ${escapeHtml(paymentMode)}</span>
           </div>
         </div>
 
@@ -1652,8 +1772,10 @@
           <div class="totals-box">
             <div class="totals-row"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
             <div class="totals-row"><span>Discount</span><span>-${totalDiscount.toFixed(2)}</span></div>
-            <div class="totals-row"><span>Tax</span><span>+${totalTax.toFixed(2)}</span></div>
-            <div class="totals-row grand-total"><span>Total</span><span>${grandTotal.toFixed(2)}</span></div>
+            ${taxRowsHtml}
+            <div class="totals-row grand-total"><span>Grand Total</span><span>${grandTotal.toFixed(2)}</span></div>
+            <div class="totals-row"><span>Paid (${escapeHtml(paymentMode)})</span><span>${paidAmt.toFixed(2)}</span></div>
+            ${balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${balanceDue.toFixed(2)}</span></div>` : ""}
           </div>
         </div>
 
