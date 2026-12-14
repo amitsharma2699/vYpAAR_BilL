@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill Studio — Customer Receipt & Shop Receipt Suite</title>
+  <title>VyaparBill Studio — Customer & Shopper Purpose Receipts</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -152,10 +152,10 @@
 
     .container {
       display: grid;
-      grid-template-columns: 560px 1fr;
+      grid-template-columns: 580px 1fr;
       gap: 20px;
       padding: 20px;
-      max-width: 1690px;
+      max-width: 1720px;
       margin: 0 auto;
     }
 
@@ -349,7 +349,7 @@
 
     .rate-add-grid {
       display: grid;
-      grid-template-columns: 0.75fr 1.6fr 0.72fr 0.68fr 0.78fr 0.62fr 0.62fr auto;
+      grid-template-columns: 0.72fr 1.55fr 0.68fr 0.65fr 0.75fr 0.62fr 0.62fr auto;
       gap: 4px;
       margin-bottom: 8px;
     }
@@ -387,7 +387,7 @@
 
     .item-row {
       display: grid;
-      grid-template-columns: 0.75fr 1.65fr 0.72fr 0.68fr 0.78fr 0.62fr 0.62fr auto auto auto;
+      grid-template-columns: 0.72fr 1.55fr 0.68fr 0.65fr 0.75fr 0.68fr 0.58fr 0.58fr auto auto auto;
       gap: 4px;
       align-items: center;
       margin-bottom: 8px;
@@ -395,7 +395,7 @@
 
     .item-row input, .item-row select {
       padding: 6px 4px;
-      font-size: 11.5px;
+      font-size: 11px;
     }
 
     .hint-text {
@@ -436,7 +436,7 @@
 
     .copy-switcher-bar {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -464,7 +464,7 @@
 
     .copy-divider {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       border-top: 2px dashed #94a3b8;
       text-align: center;
       font-size: 11px;
@@ -477,7 +477,7 @@
 
     .invoice {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       background: #ffffff;
       padding: 28px;
       border: 1px solid #cbd5e1;
@@ -505,21 +505,26 @@
     }
 
     .copy-tag-shop {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
     }
 
     .shop-record-box {
       margin-top: 12px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      border-left: 4px solid #0f172a;
+      border-left: 4px solid #16a34a;
       padding: 10px 12px;
       border-radius: 7px;
       font-size: 12px;
       color: #1e293b;
       line-height: 1.5;
+    }
+
+    .profit-highlight {
+      color: #166534;
+      font-weight: 800;
     }
 
     .inv-header {
@@ -674,7 +679,7 @@
     }
 
     .totals-box {
-      width: 310px;
+      width: 325px;
       font-size: 13px;
     }
 
@@ -766,7 +771,7 @@
     .invoice.format-thermal .grand-total { font-size: 13px; color: #000; border-top: 1px solid #000; }
     .invoice.format-thermal .inv-footer { flex-direction: column; align-items: center; text-align: center; gap: 12px; font-size: 10px; }
 
-    @media (max-width: 1140px) {
+    @media (max-width: 1160px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -785,7 +790,7 @@
   <header>
     <div class="brand-title">
       <h1>VyaparBill Studio</h1>
-      <span class="brand-pill">Repeat Clients + Daily CSV</span>
+      <span class="brand-pill">Customer + Shopper Use</span>
     </div>
     <div class="actions">
       <button class="btn-secondary" onclick="startNewBill()">New Bill</button>
@@ -1046,6 +1051,7 @@
         <span id="hdrQty">Qty</span>
         <span>Unit</span>
         <span id="hdrRate">Rate</span>
+        <span title="Shopper cost per unit/base">Cost ₹</span>
         <span>Disc%</span>
         <span>Tax%</span>
         <span title="Scale price with quantity">⚖</span>
@@ -1055,7 +1061,7 @@
       <div id="itemsContainer"></div>
       <div class="hint-text">
         • Quantity range: <strong>1g</strong> (<code>0.001 kg</code> or <code>1 g</code>) to <strong>10,000 kg</strong>.<br>
-        • <strong>⚖</strong> active hone par quantity badalne/ghatane par price proportional adjust hota hai; <strong>↻</strong> dabane par hi line repeat hoti hai.
+        • <strong>Cost ₹</strong> sirf <strong>Shop Receipt</strong> mein profit/margin hisab ke liye use hota hai—Customer Receipt par nahi dikhta.
       </div>
       <button class="btn-add" onclick="addItem()">+ Add Blank Line</button>
 
@@ -1123,11 +1129,11 @@
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_v15";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v15";
-    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v15";
-    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v15";
-    const CLIENTS_STORAGE_KEY = "vyaparbill_repeat_clients_v15";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_v16";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v16";
+    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v16";
+    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v16";
+    const CLIENTS_STORAGE_KEY = "vyaparbill_repeat_clients_v16";
 
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
@@ -1138,7 +1144,7 @@
     let copyMode = "customer";
     let autoInvoiceActive = true;
     let items = [
-      { type: "product", name: "Basmati Rice (5kg pack)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
+      { type: "product", name: "Basmati Rice (5kg pack)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, cost: 360, scaleByQty: true, disc: 0, tax: 5 }
     ];
     let rateCard = loadRateCard();
     let billHistory = loadBillHistory();
@@ -1306,7 +1312,7 @@
     }
 
     function saveBillToHistory() {
-      const { grandTotal, paidAmt, balanceDue, status } = calculateTotals();
+      const { grandTotal, totalCost, netProfit, paidAmt, balanceDue, status } = calculateTotals();
       const custName = document.getElementById("custName").value.trim() || "Client";
       const custWhatsapp = document.getElementById("custWhatsapp").value.trim();
       const artistName = document.getElementById("artistName").value.trim();
@@ -1324,6 +1330,8 @@
         taxDisplayMode: document.getElementById("taxDisplayMode").value,
         status,
         grandTotal,
+        totalCost,
+        netProfit,
         paidAmt,
         balanceDue,
         items: JSON.parse(JSON.stringify(items))
@@ -1380,6 +1388,8 @@
         "Payment_Mode",
         "Payment_Status",
         "Grand_Total",
+        "Shop_Cost",
+        "Net_Profit",
         "Paid_Amount",
         "Balance_Due"
       ];
@@ -1398,6 +1408,8 @@
         escapeCsvCell(rec.paymentMode || ""),
         escapeCsvCell(rec.status || ""),
         escapeCsvCell((parseFloat(rec.grandTotal) || 0).toFixed(2)),
+        escapeCsvCell((parseFloat(rec.totalCost) || 0).toFixed(2)),
+        escapeCsvCell((parseFloat(rec.netProfit) || 0).toFixed(2)),
         escapeCsvCell((parseFloat(rec.paidAmt) || 0).toFixed(2)),
         escapeCsvCell((parseFloat(rec.balanceDue) || 0).toFixed(2))
       ].join(","));
@@ -1667,6 +1679,7 @@
           baseQty: 1,
           baseUnit: isSalonOrTattooPreset() ? "sess" : "kg",
           rate: parseFloat(document.getElementById("defaultRate").value) || 0,
+          cost: 0,
           scaleByQty: currentPreset === "retail" || currentPreset === "general",
           disc: parseFloat(document.getElementById("defaultDisc").value) || 0,
           tax: parseFloat(document.getElementById("defaultTax").value) || 0
@@ -1738,6 +1751,7 @@
       const qty = clampQtyToLimits(it.qty, unit);
       const baseQtyRaw = parseFloat(it.baseQty) > 0 ? parseFloat(it.baseQty) : 1;
       const baseRate = parseFloat(it.rate) || 0;
+      const baseCost = parseFloat(it.cost) || 0;
       const disc = parseFloat(it.disc) || 0;
       const tax = parseFloat(it.tax) || 0;
 
@@ -1748,22 +1762,28 @@
         ? baseRate * (qtyNormalized / baseNormalized)
         : baseRate * qty;
 
+      const lineCost = it.scaleByQty && baseNormalized > 0
+        ? baseCost * (qtyNormalized / baseNormalized)
+        : baseCost * qty;
+
       const effectiveRate = qty > 0 ? gross / qty : baseRate;
       const discAmt = (gross * disc) / 100;
       const taxable = gross - discAmt;
       const taxAmt = (taxable * tax) / 100;
       const lineTotal = taxable + taxAmt;
+      const lineProfit = lineTotal - lineCost;
 
-      return { qty, unit, effectiveRate, gross, discAmt, taxAmt, lineTotal };
+      return { qty, unit, effectiveRate, gross, lineCost, discAmt, taxAmt, lineTotal, lineProfit };
     }
 
     function calculateTotals() {
-      let subtotal = 0, totalDiscount = 0, totalTax = 0;
+      let subtotal = 0, totalDiscount = 0, totalTax = 0, totalCost = 0;
       const lineDetails = items.map((it) => {
         const p = getItemPricing(it);
         subtotal += p.gross;
         totalDiscount += p.discAmt;
         totalTax += p.taxAmt;
+        totalCost += p.lineCost;
         return { ...it, ...p };
       });
 
@@ -1771,6 +1791,7 @@
       subtotal += studio.extraCharge;
 
       const grandTotal = Math.max(subtotal - totalDiscount + totalTax, 0);
+      const netProfit = grandTotal - totalCost;
 
       const status = document.getElementById("paymentStatus").value || "Paid";
       const paidInput = document.getElementById("amountPaid");
@@ -1790,6 +1811,8 @@
         totalDiscount,
         totalTax,
         grandTotal,
+        totalCost,
+        netProfit,
         bookingAdvance: studio.bookingAdvance,
         studioSummaryText: studio.summaryText,
         paidAmt,
@@ -1816,6 +1839,7 @@
       render();
     }
 
+    // WhatsApp message contains ONLY Customer Receipt details (no shop cost/profit or internal notes)
     function shareOnWhatsApp() {
       const shopName = document.getElementById("shopName").value.trim() || "Business";
       const shopPhone = document.getElementById("shopPhone").value.trim();
@@ -1880,27 +1904,27 @@
     function getDefaultRateCardByPreset(preset) {
       if (preset === "salon") {
         return [
-          { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, scaleByQty: false, disc: 0, tax: 0 },
-          { type: "service", name: "Beard Trim & Shave", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 120, scaleByQty: false, disc: 0, tax: 0 },
-          { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
+          { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, cost: 50, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "service", name: "Beard Trim & Shave", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 120, cost: 30, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, cost: 210, scaleByQty: false, disc: 0, tax: 0 }
         ];
       }
       if (preset === "tattoo") {
         return [
-          { type: "service", name: "Custom Tattoo Session", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 2500, scaleByQty: false, disc: 0, tax: 0 },
-          { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, scaleByQty: false, disc: 0, tax: 0 }
+          { type: "service", name: "Custom Tattoo Session", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 2500, cost: 600, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, cost: 140, scaleByQty: false, disc: 0, tax: 0 }
         ];
       }
       if (preset === "retail") {
         return [
-          { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 },
-          { type: "product", name: "Mustard Oil (1kg)", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 145, scaleByQty: true, disc: 0, tax: 5 },
-          { type: "product", name: "Dry Fruits (100g)", qty: 100, unit: "g", baseQty: 100, baseUnit: "g", rate: 120, scaleByQty: true, disc: 0, tax: 0 }
+          { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, cost: 360, scaleByQty: true, disc: 0, tax: 5 },
+          { type: "product", name: "Mustard Oil (1kg)", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 145, cost: 115, scaleByQty: true, disc: 0, tax: 5 },
+          { type: "product", name: "Dry Fruits (100g)", qty: 100, unit: "g", baseQty: 100, baseUnit: "g", rate: 120, cost: 85, scaleByQty: true, disc: 0, tax: 0 }
         ];
       }
       return [
-        { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, scaleByQty: true, disc: 0, tax: 0 },
-        { type: "service", name: "General Checkup / Repair", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
+        { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, cost: 180, scaleByQty: true, disc: 0, tax: 0 },
+        { type: "service", name: "General Checkup / Repair", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 350, cost: 100, scaleByQty: false, disc: 0, tax: 0 }
       ];
     }
 
@@ -1935,6 +1959,7 @@
         baseQty,
         baseUnit: unit,
         rate,
+        cost: Number((rate * 0.7).toFixed(2)),
         scaleByQty: type === "product",
         disc,
         tax
@@ -1965,6 +1990,7 @@
         baseQty: entry.baseQty || 1,
         baseUnit: entry.baseUnit || unit,
         rate: entry.rate,
+        cost: entry.cost ?? 0,
         scaleByQty: entry.scaleByQty !== undefined ? entry.scaleByQty : (resolvedType === "product"),
         disc: entry.disc,
         tax: entry.tax
@@ -2080,8 +2106,8 @@
         document.getElementById("careNote").value = "Tip: Avoid harsh chemical wash for 24 hrs if hair spa/color was done.";
         document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.salon[0];
         items = [
-          { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, scaleByQty: false, disc: 0, tax: 0 },
-          { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
+          { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, cost: 50, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, cost: 210, scaleByQty: false, disc: 0, tax: 0 }
         ];
         generateNextInvoiceNumber(false);
         setBillingMode("both");
@@ -2106,7 +2132,7 @@
         document.getElementById("careNote").value = "Aftercare: Keep bandage/wrap on for 3–4 hrs. Wash gently with mild soap & water, pat dry, apply thin aftercare balm. Do not scratch, soak in water, or expose to direct sun.";
         document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.tattoo[0];
         items = [
-          { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, scaleByQty: false, disc: 0, tax: 0 }
+          { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, cost: 140, scaleByQty: false, disc: 0, tax: 0 }
         ];
         generateNextInvoiceNumber(false);
         setBillingMode("both");
@@ -2126,7 +2152,7 @@
         document.getElementById("careNote").value = "";
         document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.retail[0];
         items = [
-          { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
+          { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, cost: 360, scaleByQty: true, disc: 0, tax: 5 }
         ];
         generateNextInvoiceNumber(false);
         setBillingMode("product");
@@ -2146,7 +2172,7 @@
         document.getElementById("careNote").value = "";
         document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.general[0];
         items = [
-          { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, scaleByQty: true, disc: 0, tax: 0 }
+          { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, cost: 180, scaleByQty: true, disc: 0, tax: 0 }
         ];
         generateNextInvoiceNumber(false);
         setBillingMode("both");
@@ -2375,6 +2401,7 @@
             <option value="sess" ${unit === "sess" ? "selected" : ""}>sess</option>
           </select>
           <input type="number" min="0" step="any" value="${item.rate}" title="Rate for baseQty (${item.baseQty || 1} ${item.baseUnit || unit})" oninput="updateItem(${idx}, 'rate', this.value)" />
+          <input type="number" min="0" step="any" value="${item.cost ?? 0}" title="Shopper cost (shown only on Shop Receipt)" oninput="updateItem(${idx}, 'cost', this.value)" />
           <input type="number" min="0" max="100" step="any" value="${item.disc}" oninput="updateItem(${idx}, 'disc', this.value)" />
           <input type="number" min="0" max="100" step="any" value="${item.tax}" oninput="updateItem(${idx}, 'tax', this.value)" />
           <button type="button" class="btn-scale ${scaleActive ? "active" : ""}" title="${scaleActive ? "Auto-scaling price with qty (Click to lock rate)" : "Fixed rate per qty (Click to auto-scale price with qty)"}" onclick="toggleScaleItem(${idx})">⚖</button>
@@ -2399,6 +2426,7 @@
         baseQty: 1,
         baseUnit: defaultUnit,
         rate: defRate,
+        cost: Number((defRate * 0.7).toFixed(2)),
         scaleByQty: type === "product",
         disc: defDisc,
         tax: defTax
@@ -2456,8 +2484,55 @@
     function buildSingleReceiptHtml(variant, data) {
       const isCustomer = variant === "customer";
       const copyBanner = isCustomer
-        ? `<div class="copy-tag-banner copy-tag-customer"><span>Customer Receipt</span><span>Keep This Copy</span></div>`
-        : `<div class="copy-tag-banner copy-tag-shop"><span>Shop Receipt</span><span>Shop Record</span></div>`;
+        ? `<div class="copy-tag-banner copy-tag-customer"><span>Customer Receipt</span><span>For Customer Use</span></div>`
+        : `<div class="copy-tag-banner copy-tag-shop"><span>Shop Receipt</span><span>For Shopper Use</span></div>`;
+
+      const tableHeaderHtml = isCustomer
+        ? `
+          <tr>
+            <th>${escapeHtml(data.colDesc)}</th>
+            <th class="num">${escapeHtml(data.colQty)}</th>
+            <th class="num">${escapeHtml(data.colRate)}</th>
+            <th class="num">Amount</th>
+          </tr>
+        `
+        : `
+          <tr>
+            <th>${escapeHtml(data.colDesc)}</th>
+            <th class="num">${escapeHtml(data.colQty)}</th>
+            <th class="num">Cost</th>
+            <th class="num">Bill Amt</th>
+            <th class="num">Profit</th>
+          </tr>
+        `;
+
+      const rowsHtml = data.lineDetails.map((it, i) => {
+        const isService = it.type === "service";
+        const badgeHtml = data.billingMode === "both"
+          ? `<span class="type-tag ${isService ? "tag-service" : "tag-product"}">${isService ? "Service" : "Product"}</span>`
+          : "";
+
+        if (isCustomer) {
+          return `
+            <tr>
+              <td>${i + 1}. ${escapeHtml(it.name || "Item")}${badgeHtml}</td>
+              <td class="num">${it.qty} ${escapeHtml(it.unit)}</td>
+              <td class="num">${it.effectiveRate.toFixed(2)}</td>
+              <td class="num">${it.lineTotal.toFixed(2)}</td>
+            </tr>
+          `;
+        }
+
+        return `
+          <tr>
+            <td>${i + 1}. ${escapeHtml(it.name || "Item")}${badgeHtml}</td>
+            <td class="num">${it.qty} ${escapeHtml(it.unit)}</td>
+            <td class="num">${it.lineCost.toFixed(2)}</td>
+            <td class="num">${it.lineTotal.toFixed(2)}</td>
+            <td class="num profit-highlight">${it.lineProfit.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
 
       const studioReceiptBlock = isCustomer && data.studioSummaryText
         ? `<div class="studio-meta-line">${escapeHtml(data.studioSummaryText)}</div>`
@@ -2465,7 +2540,8 @@
 
       const shopRecordBlock = !isCustomer ? `
         <div class="shop-record-box">
-          <strong>Shop Receipt Details:</strong><br>
+          <strong>Shopper Record & Margin Summary:</strong><br>
+          Total Cost: <strong>₹${data.totalCost.toFixed(2)}</strong> • Net Profit: <strong class="profit-highlight">₹${data.netProfit.toFixed(2)}</strong><br>
           Payment Mode: <strong>${escapeHtml(data.paymentMode)}</strong> • Status: <strong>${escapeHtml(data.status)}</strong> (Paid: ₹${data.paidAmt.toFixed(2)}${data.bookingAdvance > 0 ? `, Advance: ₹${data.bookingAdvance.toFixed(2)}` : ""}${data.balanceDue > 0 ? `, Due: ₹${data.balanceDue.toFixed(2)}` : ""})<br>
           ${data.studioSummaryText ? `${escapeHtml(data.studioSummaryText)}<br>` : ""}
           ${data.artistName ? `${escapeHtml(data.artistLabel)}: <strong>${escapeHtml(data.artistName)}</strong><br>` : ""}
@@ -2483,8 +2559,30 @@
         <div>${escapeHtml(data.footerNote)}</div>
         ${data.socialHtml}
       ` : `
-        <div>Shop Receipt — For accounting & record keeping.</div>
+        <div>Shop Receipt — For shopper's internal cost, profit & record use.</div>
       `;
+
+      const totalsBoxHtml = isCustomer
+        ? `
+          <div class="totals-box">
+            <div class="totals-row"><span>Subtotal</span><span>${data.subtotal.toFixed(2)}</span></div>
+            <div class="totals-row"><span>Discount</span><span>-${data.totalDiscount.toFixed(2)}</span></div>
+            ${data.taxRowsHtml}
+            <div class="totals-row grand-total"><span>Grand Total</span><span>${data.grandTotal.toFixed(2)}</span></div>
+            ${data.bookingAdvance > 0 ? `<div class="totals-row"><span>Booking Advance</span><span>-${data.bookingAdvance.toFixed(2)}</span></div>` : ""}
+            <div class="totals-row"><span>Paid (${escapeHtml(data.paymentMode)})</span><span>${data.paidAmt.toFixed(2)}</span></div>
+            ${data.balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${data.balanceDue.toFixed(2)}</span></div>` : ""}
+          </div>
+        `
+        : `
+          <div class="totals-box">
+            <div class="totals-row"><span>Total Cost</span><span>${data.totalCost.toFixed(2)}</span></div>
+            <div class="totals-row"><span>Bill Total</span><span>${data.grandTotal.toFixed(2)}</span></div>
+            <div class="totals-row grand-total"><span>Net Profit</span><span class="profit-highlight">${data.netProfit.toFixed(2)}</span></div>
+            <div class="totals-row"><span>Paid (${escapeHtml(data.paymentMode)})</span><span>${data.paidAmt.toFixed(2)}</span></div>
+            ${data.balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${data.balanceDue.toFixed(2)}</span></div>` : ""}
+          </div>
+        `;
 
       return `
         <div class="invoice ${data.formatClass}">
@@ -2516,38 +2614,21 @@
           </div>
 
           <table class="inv-table">
-            <thead>
-              <tr>
-                <th>${escapeHtml(data.colDesc)}</th>
-                <th class="num">${escapeHtml(data.colQty)}</th>
-                <th class="num">${escapeHtml(data.colRate)}</th>
-                <th class="num">Amount</th>
-              </tr>
-            </thead>
-            <tbody>${data.rowsHtml}</tbody>
+            <thead>${tableHeaderHtml}</thead>
+            <tbody>${rowsHtml}</tbody>
           </table>
 
           ${careAndSocialBlock}
           ${shopRecordBlock}
 
-          <div class="totals">
-            <div class="totals-box">
-              <div class="totals-row"><span>Subtotal</span><span>${data.subtotal.toFixed(2)}</span></div>
-              <div class="totals-row"><span>Discount</span><span>-${data.totalDiscount.toFixed(2)}</span></div>
-              ${data.taxRowsHtml}
-              <div class="totals-row grand-total"><span>Grand Total</span><span>${data.grandTotal.toFixed(2)}</span></div>
-              ${data.bookingAdvance > 0 ? `<div class="totals-row"><span>Booking Advance</span><span>-${data.bookingAdvance.toFixed(2)}</span></div>` : ""}
-              <div class="totals-row"><span>Paid (${escapeHtml(data.paymentMode)})</span><span>${data.paidAmt.toFixed(2)}</span></div>
-              ${data.balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${data.balanceDue.toFixed(2)}</span></div>` : ""}
-            </div>
-          </div>
+          <div class="totals">${totalsBoxHtml}</div>
 
           <div class="inv-footer">
             <div>
               ${isCustomer ? data.qrHtml : ""}
               ${footerLeftExtra}
             </div>
-            <div class="sign-box">___________________<br>${isCustomer ? "Authorized Sign" : (data.artistName ? escapeHtml(data.artistName) : "Authorized Sign")}</div>
+            <div class="sign-box">___________________<br>${isCustomer ? "Authorized Sign" : (data.artistName ? escapeHtml(data.artistName) : "Shopper Sign")}</div>
           </div>
         </div>
       `;
@@ -2580,24 +2661,8 @@
       const colQty = currentPreset === "tattoo" ? "Sess/Qty" : (billingMode === "service" ? "Hrs/Unit" : "Qty");
       const colRate = billingMode === "service" || currentPreset === "tattoo" ? "Charge" : "Rate";
 
-      const { subtotal, totalDiscount, totalTax, grandTotal, bookingAdvance, studioSummaryText, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
+      const { subtotal, totalDiscount, totalTax, grandTotal, totalCost, netProfit, bookingAdvance, studioSummaryText, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
       const statusBadgeClass = status === "Paid" ? "st-paid" : (status === "Partial" ? "st-partial" : "st-due");
-
-      const rowsHtml = lineDetails.map((it, i) => {
-        const isService = it.type === "service";
-        const badgeHtml = billingMode === "both"
-          ? `<span class="type-tag ${isService ? "tag-service" : "tag-product"}">${isService ? "Service" : "Product"}</span>`
-          : "";
-
-        return `
-          <tr>
-            <td>${i + 1}. ${escapeHtml(it.name || "Item")}${badgeHtml}</td>
-            <td class="num">${it.qty} ${escapeHtml(it.unit)}</td>
-            <td class="num">${it.effectiveRate.toFixed(2)}</td>
-            <td class="num">${it.lineTotal.toFixed(2)}</td>
-          </tr>
-        `;
-      }).join("");
 
       const taxRowsHtml = taxDisplayMode === "cgst_sgst"
         ? `
@@ -2648,9 +2713,10 @@
         shopName, shopTagline, shopPhone, shopAddress, shopTaxId, formatClass,
         paymentMode, upiId, billNo, billDate, custName, custWhatsapp, artistName,
         careNote, footerNote, operatorRating, operatorFeedback, colDesc, colQty, colRate,
-        subtotal, totalDiscount, totalTax, grandTotal, bookingAdvance, studioSummaryText,
-        paidAmt, balanceDue, status, statusBadgeClass, rowsHtml, taxRowsHtml, qrHtml,
-        socialHtml, artistLabel, careTitle, currentLogoData
+        subtotal, totalDiscount, totalTax, grandTotal, totalCost, netProfit,
+        bookingAdvance, studioSummaryText, paidAmt, balanceDue, status,
+        statusBadgeClass, taxRowsHtml, qrHtml, socialHtml, artistLabel, careTitle,
+        currentLogoData, billingMode, lineDetails
       };
 
       const stack = document.getElementById("receiptsStack");
@@ -2661,7 +2727,7 @@
       } else {
         stack.innerHTML =
           buildSingleReceiptHtml("customer", payload) +
-          `<div class="copy-divider">--- Cut / Next Copy: Shop Receipt ---</div>` +
+          `<div class="copy-divider">--- Cut / Next Receipt: Shop Receipt ---</div>` +
           buildSingleReceiptHtml("shop", payload);
       }
 
