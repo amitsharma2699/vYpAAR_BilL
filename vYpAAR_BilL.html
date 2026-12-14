@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VyaparBill — Complete Custom Billing & Studio Suite</title>
+  <style>
+    :root {
+      --accent: #1d4ed8;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --surface-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-pill {
+      background: #2563eb;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    header .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-success { background: #16a34a; color: #ffffff; }
+    .btn-whatsapp { background: #15803d; color: #ffffff; }
+    .btn-secondary { background: #334155; color: #ffffff; }
+
+    .btn-mini {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 5px 8px;
+      font-size: 11px;
+      margin-top: 4px;
+      width: 100%;
+    }
+
+    .btn-quick-add {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 5px 9px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .btn-scale {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      font-size: 11px;
+    }
+
+    .btn-scale.active {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .btn-repeat {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 5px 7px;
+      font-size: 11px;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+
+    .btn-add {
+      background: #dcfce7;
+      color: #166534;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 550px 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1660px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin: 15px 0 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+
+    .section-title:first-child { margin-top: 0; }
+
+    .field { margin-bottom: 10px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: #2563eb;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shop-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-soft);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .shop-bar select { flex: 1; }
+
+    .preset-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    .pill-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .rate-box {
+      background: var(--surface-soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .rate-add-grid {
+      display: grid;
+      grid-template-columns: 0.75fr 1.6fr 0.72fr 0.68fr 0.78fr 0.62fr 0.62fr auto;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .rate-add-grid input, .rate-add-grid select {
+      padding: 6px 5px;
+      font-size: 11px;
+    }
+
+    .rate-list-items {
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .rate-chip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .rate-chip-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 0.75fr 1.65fr 0.72fr 0.68fr 0.78fr 0.62fr 0.62fr auto auto auto;
+      gap: 4px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-row input, .item-row select {
+      padding: 6px 4px;
+      font-size: 11.5px;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .private-feedback-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-left: 4px solid #ca8a04;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 14px;
+    }
+
+    .private-badge {
+      display: inline-block;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* Live Invoice Preview */
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 10px;
+    }
+
+    .invoice {
+      width: 100%;
+      max-width: 750px;
+      background: #ffffff;
+      padding: 28px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .brand-left {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .shop-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px;
+      background: #ffffff;
+    }
+
+    .shop-name {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .shop-tagline {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .shop-meta {
+      font-size: 12px;
+      color: #334155;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .inv-meta {
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .inv-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .party-box {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+      font-size: 13px;
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 7px;
+    }
+
+    table.inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    table.inv-table th {
+      background: var(--accent);
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    table.inv-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .type-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+
+    .tag-product { background: #dbeafe; color: #1e40af; }
+    .tag-service { background: #fef3c7; color: #92400e; }
+
+    .care-box {
+      margin-top: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    .social-strip {
+      margin-top: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .num { text-align: right; }
+
+    .totals {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .totals-box {
+      width: 295px;
+      font-size: 13px;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+
+    .grand-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+      border-top: 2px solid #0f172a;
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+
+    .inv-footer {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qr-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .qr-box img { width: 76px; height: 76px; }
+
+    .sign-box {
+      text-align: center;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    /* Format Themes */
+    .invoice.format-classic { border: 2px solid #0f172a; border-radius: 0; }
+    .invoice.format-classic .inv-header { border-bottom: 2px solid #0f172a; }
+    .invoice.format-classic .shop-name,
+    .invoice.format-classic .grand-total { color: #0f172a; }
+    .invoice.format-classic .inv-badge,
+    .invoice.format-classic table.inv-table th { background: #0f172a; }
+
+    .invoice.format-studio { border: 2px solid #111827; border-radius: 8px; }
+    .invoice.format-studio .inv-header { border-bottom: 2px solid #111827; }
+    .invoice.format-studio .shop-name,
+    .invoice.format-studio .grand-total { color: #111827; }
+    .invoice.format-studio .inv-badge,
+    .invoice.format-studio table.inv-table th { background: #111827; }
+
+    .invoice.format-thermal { max-width: 302px; padding: 14px; border-radius: 0; font-size: 11px; }
+    .invoice.format-thermal .inv-header { flex-direction: column; text-align: center; border-bottom: 1px dashed #000; }
+    .invoice.format-thermal .brand-left { flex-direction: column; align-items: center; }
+    .invoice.format-thermal .inv-meta { text-align: center; }
+    .invoice.format-thermal .shop-name { font-size: 16px; color: #000; }
+    .invoice.format-thermal .inv-badge { background: #000; }
+    .invoice.format-thermal .party-box { flex-direction: column; gap: 4px; background: none; padding: 6px 0; border-bottom: 1px dashed #000; font-size: 11px; }
+    .invoice.format-thermal table.inv-table th { background: none; color: #000; border-bottom: 1px solid #000; padding: 4px 2px; font-size: 10px; }
+    .invoice.format-thermal table.inv-table td { padding: 4px 2px; font-size: 11px; border-bottom: 1px dotted #ccc; }
+    .invoice.format-thermal .totals-box { width: 100%; font-size: 11px; }
+    .invoice.format-thermal .grand-total { font-size: 13px; color: #000; border-top: 1px solid #000; }
+    .invoice.format-thermal .inv-footer { flex-direction: column; align-items: center; text-align: center; gap: 12px; font-size: 10px; }
+
+    @media (max-width: 1140px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      header, .editor-panel { display: none !important; }
+      body, .container, .preview-wrap { background: #ffffff; padding: 0; margin: 0; }
+      .invoice { box-shadow: none; border: none; max-width: 100%; }
+      .invoice.format-thermal { max-width: 80mm; }
+      .social-strip { border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title">
+      <h1>VyaparBill Studio</h1>
+      <span class="brand-pill">1g – 10,000kg Ready</span>
+    </div>
+    <div class="actions">
+      <button class="btn-success" onclick="saveCurrentShopProfile()">Save Shop</button>
+      <button class="btn-whatsapp" onclick="shareOnWhatsApp()">Share on WhatsApp</button>
+      <button class="btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="panel editor-panel">
+      <div class="section-title">Saved Shops & Studios</div>
+      <div class="shop-bar">
+        <select id="savedShopsSelect" onchange="loadSelectedShop()">
+          <option value="">-- Select Saved --</option>
+        </select>
+        <button class="btn-secondary" onclick="newBlankShop()">+ New</button>
+        <button class="btn-danger" onclick="deleteSelectedShop()">Del</button>
+      </div>
+
+      <div class="section-title">Business Preset</div>
+      <div class="preset-pills">
+        <button type="button" id="preset-general" class="pill-btn active" onclick="applyPreset('general')">General Shop / Studio</button>
+        <button type="button" id="preset-salon" class="pill-btn" onclick="applyPreset('salon')">Salon / Barber (Naai)</button>
+        <button type="button" id="preset-tattoo" class="pill-btn" onclick="applyPreset('tattoo')">Tattoo Studio</button>
+        <button type="button" id="preset-retail" class="pill-btn" onclick="applyPreset('retail')">Kirana / Product Store</button>
+      </div>
+
+      <div class="section-title">1. Shop / Studio Details</div>
+      <div class="field">
+        <label>Business / Studio Name</label>
+        <input type="text" id="shopName" value="Sharma General & Kirana Store" oninput="render()" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Tagline / Specialty</label>
+          <input type="text" id="shopTagline" value="Daily Needs • Grocery • Household" oninput="render()" />
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="text" id="shopPhone" value="+91 98XXX XXXXX" oninput="render()" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Address</label>
+        <input type="text" id="shopAddress" value="Main Market Road" oninput="render()" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>GSTIN / Tax / License Note</label>
+          <input type="text" id="shopTaxId" placeholder="Optional" oninput="render()" />
+        </div>
+        <div class="field">
+          <label>Invoice Visual Format</label>
+          <select id="formatSelect" onchange="render()">
+            <option value="format-modern">Modern Blue (A4)</option>
+            <option value="format-studio">Studio Ink Bold (A4)</option>
+            <option value="format-classic">Classic Black Border (A4)</option>
+            <option value="format-thermal">Thermal Receipt (80mm)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Logo (PNG/JPG)</label>
+          <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)" />
+        </div>
+        <div class="field">
+          <label>UPI ID (For Payment QR)</label>
+          <input type="text" id="upiId" placeholder="e.g. store@okicici" oninput="render()" />
+        </div>
+      </div>
+
+      <div class="section-title">2. Saved Rate List (Click + Add Once Per Item)</div>
+      <div class="rate-box">
+        <div class="rate-add-grid">
+          <select id="rcType">
+            <option value="product">Prod</option>
+            <option value="service">Serv</option>
+          </select>
+          <input type="text" id="rcName" placeholder="Item / Service" />
+          <input type="number" id="rcBaseQty" min="0.001" max="10000" step="any" placeholder="Base" value="1" title="Base quantity for Rate (in selected unit)" />
+          <select id="rcUnit">
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="pcs">pcs</option>
+            <option value="hr">hr</option>
+            <option value="sess">sess</option>
+          </select>
+          <input type="number" id="rcRate" min="0" step="any" placeholder="Rate ₹" />
+          <input type="number" id="rcDisc" min="0" max="100" step="any" placeholder="Disc%" value="0" />
+          <input type="number" id="rcTax" min="0" max="100" step="any" placeholder="Tax%" value="0" />
+          <button type="button" class="btn-success" style="padding:5px 7px;font-size:11px;" onclick="addRateCardItem()">+ Save</button>
+        </div>
+        <input type="text" id="rcSearch" placeholder="Search saved rate list..." oninput="renderRateList()" style="padding:6px 8px;font-size:12px;" />
+        <div id="rateListContainer" class="rate-list-items"></div>
+      </div>
+
+      <div class="section-title">3. Default Rate, Discount % & Tax %</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Default Rate (₹)</label>
+          <input type="number" id="defaultRate" min="0" step="any" value="100" />
+          <button type="button" class="btn-mini" onclick="applyDefaultToAll('rate')">Apply to All</button>
+        </div>
+        <div class="field">
+          <label>Default Disc (%)</label>
+          <input type="number" id="defaultDisc" min="0" max="100" step="any" value="0" />
+          <button type="button" class="btn-mini" onclick="applyDefaultToAll('disc')">Apply to All</button>
+        </div>
+        <div class="field">
+          <label>Default Tax (%)</label>
+          <input type="number" id="defaultTax" min="0" max="100" step="any" value="0" />
+          <button type="button" class="btn-mini" onclick="applyDefaultToAll('tax')">Apply to All</button>
+        </div>
+      </div>
+
+      <div class="section-title">4. Social Media (Auto Promo on Bill)</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Platform</label>
+          <select id="socialPlatform" onchange="render()">
+            <option value="">None (Off)</option>
+            <option value="Instagram" selected>Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="YouTube">YouTube</option>
+            <option value="WhatsApp Channel">WhatsApp Channel</option>
+            <option value="Website">Website</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Handle / Page / Link</label>
+          <input type="text" id="socialHandle" value="@sharma.store" placeholder="e.g. @yourshopname" oninput="render()" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Promo Call-to-Action Text</label>
+        <input type="text" id="socialCta" value="Follow us for offers, updates & new arrivals!" oninput="render()" />
+      </div>
+
+      <div class="section-title">5. Item Type Mode</div>
+      <div class="mode-pills">
+        <button type="button" id="mode-both" class="pill-btn active" onclick="setBillingMode('both')">Both / Mixed</button>
+        <button type="button" id="mode-product" class="pill-btn" onclick="setBillingMode('product')">Products Only</button>
+        <button type="button" id="mode-service" class="pill-btn" onclick="setBillingMode('service')">Services Only</button>
+      </div>
+
+      <div class="section-title">6. Bill, Client & WhatsApp Number</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Bill / Receipt No.</label>
+          <input type="text" id="billNo" value="INV-2026-01" oninput="render()" />
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="billDate" oninput="render()" />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label id="lblCustName">Client Name</label>
+          <input type="text" id="custName" value="Walk-in Client" oninput="render()" />
+        </div>
+        <div class="field">
+          <label>WhatsApp No.</label>
+          <input type="tel" id="custWhatsapp" placeholder="98XXXXXXXX" oninput="render()" />
+        </div>
+        <div class="field">
+          <label id="lblArtist">Artist / Stylist</label>
+          <input type="text" id="artistName" placeholder="Optional" oninput="render()" />
+        </div>
+      </div>
+
+      <div class="section-title">7. Current Bill Items (Min 1g • Max 10,000 kg)</div>
+      <div class="item-row" style="font-size:10px;font-weight:700;color:#64748b;">
+        <span>Type</span>
+        <span id="hdrDesc">Item / Service</span>
+        <span id="hdrQty">Qty</span>
+        <span>Unit</span>
+        <span id="hdrRate">Rate</span>
+        <span>Disc%</span>
+        <span>Tax%</span>
+        <span title="Scale price with quantity">⚖</span>
+        <span title="Repeat line">↻</span>
+        <span></span>
+      </div>
+      <div id="itemsContainer"></div>
+      <div class="hint-text">
+        • Quantity range: <strong>1g</strong> (<code>0.001 kg</code> or <code>1 g</code>) to <strong>10,000 kg</strong>.<br>
+        • <strong>⚖</strong> active hone par quantity badalne/ghatane par price proportional adjust hota hai; <strong>↻</strong> dabane par hi line repeat hoti hai.
+      </div>
+      <button class="btn-add" onclick="addItem()">+ Add Blank Line</button>
+
+      <div class="section-title">8. Care / Aftercare Note (Shown on Bill)</div>
+      <div class="field">
+        <textarea id="careNote" placeholder="e.g. Tattoo aftercare or hair/skin care instructions..." oninput="render()"></textarea>
+      </div>
+
+      <div class="section-title">9. Interesting Footer Note (Shown on Bill)</div>
+      <div class="field">
+        <label>Pick a Catchy Footer Suggestion</label>
+        <select id="footerPresetSelect" onchange="applyFooterSuggestion()">
+          <option value="">-- Choose an attractive footer line --</option>
+        </select>
+      </div>
+      <div class="field">
+        <input type="text" id="footerNote" value="Har din ki zaroorat, bharose ke saath. Ghar ke kisi bhi saaman ke liye ek call ya message kaafi hai!" oninput="render()" />
+      </div>
+
+      <!-- Strictly Operator-Only Feedback Box (Never rendered in preview, print, or WhatsApp share) -->
+      <div class="private-feedback-box">
+        <span class="private-badge">Operator Only • Hidden from Customer</span>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Shop / Billing Feedback Rating</label>
+          <select id="operatorRating">
+            <option value="">-- Select rating --</option>
+            <option value="5 - Smooth & Fast">5 - Smooth & Fast</option>
+            <option value="4 - Good, Minor Tweaks Needed">4 - Good, Minor Tweaks Needed</option>
+            <option value="3 - Needs Feature / Format Change">3 - Needs Feature / Format Change</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Private Feedback / Improvement Note (For Bill Maker Only)</label>
+          <textarea id="operatorFeedback" placeholder="Dukandar ka feedback ya jo cheez sudharni ho yahan likhein (bill par nahi dikhega)..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div id="invoicePreview" class="invoice format-modern"></div>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_complete_v1";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_complete_v1";
+
+    // Quantity bounds in kg: minimum 1g = 0.001 kg, maximum 10,000 kg
+    const MIN_QTY_KG = 0.001;
+    const MAX_QTY_KG = 10000;
+
+    let currentLogoData = "";
+    let currentPreset = "general";
+    let billingMode = "both";
+    let items = [
+      { type: "product", name: "Basmati Rice (5kg pack)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
+    ];
+    let rateCard = loadRateCard();
+
+    const FOOTER_SUGGESTIONS = {
+      salon: [
+        "Good hair speaks louder than words. See you for your next sharp look!",
+        "Acha cut, behtar feel — agla grooming session kab book kar rahe hain?",
+        "Fresh look unlocked! Share a pic & tag us if you loved your style.",
+        "Pehle aapka style, phir baaki sab. Next visit par apna favorite stylist book karein!"
+      ],
+      tattoo: [
+        "Wear your story with pride. Every line tells a journey.",
+        "Ink heals, stories stay. Tag us when your tattoo is healed and shining!",
+        "Good art takes patience & proper care. DM us anytime if you need touch-up advice.",
+        "Not just ink—a memory etched forever. See you for the next piece!"
+      ],
+      retail: [
+        "Har din ki zaroorat, bharose ke saath. Ghar ke kisi bhi saaman ke liye ek call ya message kaafi hai!",
+        "Fresh stock, fair price, fast service — aapke parivaar ka apna store.",
+        "Kuch bhool gaye? Agli list ke saath milte hain—thank you for trusting us!",
+        "Quality mein koi samjhauta nahi. Aapka bharosa hi hamari pehchan hai."
+      ],
+      general: [
+        "Thank you for choosing local! Aapka support hamare liye sab kuch hai.",
+        "Khushi hui aapko serve karke. Phir milenge jaldi!",
+        "Great customers make great businesses. See you again soon!",
+        "Sahi daam, pakki bharosemand service — aapke saath ka shukriya!"
+      ]
+    };
+
+    document.getElementById("billDate").valueAsDate = new Date();
+    refreshShopDropdown();
+    syncPresetUI("general");
+    updateModeLabels();
+    renderRateList();
+    renderItemInputs();
+    render();
+
+    function toKgFactor(unit) {
+      if (unit === "g") return 0.001;
+      return 1; // 'kg' or non-weight units ('pcs', 'hr', 'sess') normalize directly
+    }
+
+    function getMinQtyForUnit(unit) {
+      return unit === "g" ? 1 : MIN_QTY_KG; // 1g or 0.001 kg
+    }
+
+    function getMaxQtyForUnit(unit) {
+      return unit === "g" ? MAX_QTY_KG * 1000 : MAX_QTY_KG; // 10,000,000g or 10,000 kg
+    }
+
+    // Clamps quantity to [1g, 10000kg] in kg equivalent, returning value in the item's unit
+    function clampQtyToLimits(rawQty, unit) {
+      const num = parseFloat(rawQty);
+      const minInUnit = getMinQtyForUnit(unit);
+      const maxInUnit = getMaxQtyForUnit(unit);
+      if (isNaN(num)) return minInUnit;
+      const clampedInUnit = Math.min(Math.max(num, minInUnit), maxInUnit);
+      return Number(clampedInUnit.toFixed(6));
+    }
+
+    function syncPresetUI(preset) {
+      currentPreset = preset;
+      document.querySelectorAll(".preset-pills .pill-btn").forEach(b => b.classList.remove("active"));
+      const activeBtn = document.getElementById(`preset-${preset}`);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const footerKey = preset === "retail" ? "retail" : (preset === "salon" ? "salon" : (preset === "tattoo" ? "tattoo" : "general"));
+      populateFooterDropdown(footerKey);
+      updateModeLabels();
+    }
+
+    function getItemPricing(it) {
+      const unit = it.unit || "kg";
+      const baseUnit = it.baseUnit || unit;
+      const qty = clampQtyToLimits(it.qty, unit);
+      const baseQtyRaw = parseFloat(it.baseQty) > 0 ? parseFloat(it.baseQty) : 1;
+      const baseRate = parseFloat(it.rate) || 0;
+      const disc = parseFloat(it.disc) || 0;
+      const tax = parseFloat(it.tax) || 0;
+
+      const qtyNormalized = qty * toKgFactor(unit);
+      const baseNormalized = baseQtyRaw * toKgFactor(baseUnit);
+
+      const gross = it.scaleByQty && baseNormalized > 0
+        ? baseRate * (qtyNormalized / baseNormalized)
+        : baseRate * qty;
+
+      const effectiveRate = qty > 0 ? gross / qty : baseRate;
+      const discAmt = (gross * disc) / 100;
+      const taxable = gross - discAmt;
+      const taxAmt = (taxable * tax) / 100;
+      const lineTotal = taxable + taxAmt;
+
+      return { qty, unit, effectiveRate, gross, discAmt, taxAmt, lineTotal };
+    }
+
+    function calculateTotals() {
+      let subtotal = 0, totalDiscount = 0, totalTax = 0;
+      const lineDetails = items.map((it) => {
+        const p = getItemPricing(it);
+        subtotal += p.gross;
+        totalDiscount += p.discAmt;
+        totalTax += p.taxAmt;
+        return { ...it, ...p };
+      });
+      const grandTotal = subtotal - totalDiscount + totalTax;
+      return { subtotal, totalDiscount, totalTax, grandTotal, lineDetails };
+    }
+
+    function shareOnWhatsApp() {
+      const shopName = document.getElementById("shopName").value.trim() || "Business";
+      const shopPhone = document.getElementById("shopPhone").value.trim();
+      const billNo = document.getElementById("billNo").value.trim() || "INV-001";
+      const billDate = document.getElementById("billDate").value || "-";
+      const custName = document.getElementById("custName").value.trim() || "Client";
+      const upiId = document.getElementById("upiId").value.trim();
+      const socialPlatform = document.getElementById("socialPlatform").value;
+      const socialHandle = document.getElementById("socialHandle").value.trim();
+      const careNote = document.getElementById("careNote").value.trim();
+      const footerNote = document.getElementById("footerNote").value.trim();
+
+      const { subtotal, totalDiscount, totalTax, grandTotal, lineDetails } = calculateTotals();
+
+      const linesText = lineDetails
+        .map((it, idx) => `${idx + 1}. ${it.name || "Item"} (${it.qty} ${it.unit} @ ₹${it.effectiveRate.toFixed(2)}) = ₹${it.lineTotal.toFixed(2)}`)
+        .join("\n");
+
+      const parts = [
+        `*${shopName}*`,
+        shopPhone ? `Contact: ${shopPhone}` : "",
+        `Bill No: *${billNo}* | Date: ${billDate}`,
+        `Client: ${custName}`,
+        "------------------",
+        linesText,
+        "------------------",
+        `Subtotal: ₹${subtotal.toFixed(2)}`,
+        totalDiscount > 0 ? `Discount: -₹${totalDiscount.toFixed(2)}` : "",
+        totalTax > 0 ? `Tax: +₹${totalTax.toFixed(2)}` : "",
+        `*Grand Total: ₹${grandTotal.toFixed(2)}*`,
+        upiId ? `Pay via UPI: ${upiId}` : "",
+        careNote ? `\n*Care Note:* ${careNote}` : "",
+        footerNote ? `\n${footerNote}` : "",
+        socialPlatform && socialHandle ? `${socialPlatform}: ${socialHandle}` : ""
+      ].filter(Boolean);
+
+      const message = encodeURIComponent(parts.join("\n"));
+
+      let rawPhone = (document.getElementById("custWhatsapp").value || "").replace(/\D/g, "");
+      if (rawPhone.length === 10) {
+        rawPhone = "91" + rawPhone;
+      }
+
+      const url = rawPhone
+        ? `https://wa.me/${rawPhone}?text=${message}`
+        : `https://wa.me/?text=${message}`;
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function getDefaultRateCardByPreset(preset) {
+      if (preset === "salon") {
+        return [
+          { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "service", name: "Beard Trim & Shave", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 120, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
+        ];
+      }
+      if (preset === "tattoo") {
+        return [
+          { type: "service", name: "Custom Tattoo Session", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 2500, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, scaleByQty: false, disc: 0, tax: 0 }
+        ];
+      }
+      if (preset === "retail") {
+        return [
+          { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 },
+          { type: "product", name: "Mustard Oil (1kg)", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 145, scaleByQty: true, disc: 0, tax: 5 },
+          { type: "product", name: "Dry Fruits (100g)", qty: 100, unit: "g", baseQty: 100, baseUnit: "g", rate: 120, scaleByQty: true, disc: 0, tax: 0 }
+        ];
+      }
+      return [
+        { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, scaleByQty: true, disc: 0, tax: 0 },
+        { type: "service", name: "General Checkup / Repair", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
+      ];
+    }
+
+    function loadRateCard() {
+      try {
+        const raw = localStorage.getItem(RATE_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return getDefaultRateCardByPreset("general");
+    }
+
+    function saveRateCard() {
+      localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify(rateCard));
+    }
+
+    function addRateCardItem() {
+      const type = document.getElementById("rcType").value;
+      const name = document.getElementById("rcName").value.trim();
+      const unit = document.getElementById("rcUnit").value || "kg";
+      const baseQty = clampQtyToLimits(document.getElementById("rcBaseQty").value, unit);
+      const rate = parseFloat(document.getElementById("rcRate").value) || 0;
+      const disc = parseFloat(document.getElementById("rcDisc").value) || 0;
+      const tax = parseFloat(document.getElementById("rcTax").value) || 0;
+
+      if (!name) return alert("Please enter an Item or Service name for the rate list.");
+
+      rateCard.unshift({
+        type,
+        name,
+        qty: baseQty,
+        unit,
+        baseQty,
+        baseUnit: unit,
+        rate,
+        scaleByQty: type === "product",
+        disc,
+        tax
+      });
+      saveRateCard();
+      document.getElementById("rcName").value = "";
+      document.getElementById("rcRate").value = "";
+      renderRateList();
+    }
+
+    function deleteRateCardItem(index) {
+      rateCard.splice(index, 1);
+      saveRateCard();
+      renderRateList();
+    }
+
+    function quickAddFromRateCard(index) {
+      const entry = rateCard[index];
+      if (!entry) return;
+
+      const resolvedType = billingMode === "both" ? entry.type : billingMode;
+      const unit = entry.unit || "kg";
+      const newRow = {
+        type: resolvedType,
+        name: entry.name,
+        qty: clampQtyToLimits(entry.qty || entry.baseQty || 1, unit),
+        unit,
+        baseQty: entry.baseQty || 1,
+        baseUnit: entry.baseUnit || unit,
+        rate: entry.rate,
+        scaleByQty: entry.scaleByQty !== undefined ? entry.scaleByQty : (resolvedType === "product"),
+        disc: entry.disc,
+        tax: entry.tax
+      };
+
+      if (items.length === 1 && items[0].name === "Basmati Rice (5kg pack)") {
+        items = [newRow];
+      } else {
+        items.push(newRow);
+      }
+
+      renderItemInputs();
+      render();
+    }
+
+    function repeatItem(idx) {
+      const target = items[idx];
+      if (!target) return;
+      items.splice(idx + 1, 0, { ...target });
+      renderItemInputs();
+      render();
+    }
+
+    function toggleScaleItem(idx) {
+      if (!items[idx]) return;
+      items[idx].scaleByQty = !items[idx].scaleByQty;
+      renderItemInputs();
+      render();
+    }
+
+    function renderRateList() {
+      const container = document.getElementById("rateListContainer");
+      const q = (document.getElementById("rcSearch").value || "").trim().toLowerCase();
+
+      const filtered = rateCard
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => !q || item.name.toLowerCase().includes(q) || item.type.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="font-size:11px;color:#64748b;padding:6px;">No matching items in rate list.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, idx }) => `
+        <div class="rate-chip-row">
+          <div>
+            <strong>${escapeHtml(item.name)}</strong>
+            <div class="rate-chip-meta">${item.type === "service" ? "Service" : "Product"} • ₹${item.rate} per ${item.baseQty || 1} ${item.unit || "kg"} • Disc ${item.disc}% • Tax ${item.tax}%</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-quick-add" onclick="quickAddFromRateCard(${idx})">+ Add</button>
+            <button type="button" class="btn-danger" onclick="deleteRateCardItem(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function applyDefaultToAll(field) {
+      const inputId = field === "rate" ? "defaultRate" : (field === "disc" ? "defaultDisc" : "defaultTax");
+      const val = parseFloat(document.getElementById(inputId).value) || 0;
+      items = items.map(it => ({
+        ...it,
+        [field]: val,
+        ...(field === "rate" ? { baseQty: clampQtyToLimits(it.qty, it.unit || "kg"), baseUnit: it.unit || "kg" } : {})
+      }));
+      renderItemInputs();
+      render();
+    }
+
+    function populateFooterDropdown(presetKey) {
+      const select = document.getElementById("footerPresetSelect");
+      const list = FOOTER_SUGGESTIONS[presetKey] || FOOTER_SUGGESTIONS.general;
+      select.innerHTML = `<option value="">-- Choose an attractive footer line --</option>`;
+      list.forEach((line, idx) => {
+        const opt = document.createElement("option");
+        opt.value = line;
+        opt.textContent = `${idx + 1}. ${line.slice(0, 58)}${line.length > 58 ? "..." : ""}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function applyFooterSuggestion() {
+      const val = document.getElementById("footerPresetSelect").value;
+      if (!val) return;
+      document.getElementById("footerNote").value = val;
+      render();
+    }
+
+    function applyPreset(preset) {
+      syncPresetUI(preset);
+      rateCard = getDefaultRateCardByPreset(preset);
+      saveRateCard();
+      renderRateList();
+
+      if (preset === "salon") {
+        document.getElementById("shopName").value = "Royal Cuts Hair & Grooming";
+        document.getElementById("shopTagline").value = "Haircut • Beard Styling • Grooming • Hair Care";
+        document.getElementById("formatSelect").value = "format-modern";
+        document.getElementById("defaultRate").value = 200;
+        document.getElementById("defaultDisc").value = 0;
+        document.getElementById("defaultTax").value = 0;
+        document.getElementById("lblCustName").textContent = "Client Name";
+        document.getElementById("lblArtist").textContent = "Hair Stylist";
+        document.getElementById("artistName").placeholder = "e.g. Rohit";
+        document.getElementById("socialPlatform").value = "Instagram";
+        document.getElementById("socialHandle").value = "@royalcuts.grooming";
+        document.getElementById("socialCta").value = "Tag us in your fresh look & get priority slot next time!";
+        document.getElementById("careNote").value = "Tip: Avoid harsh chemical wash for 24 hrs if hair spa/color was done.";
+        document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.salon[0];
+        items = [
+          { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
+        ];
+        setBillingMode("both");
+      } else if (preset === "tattoo") {
+        document.getElementById("shopName").value = "BlackInk Tattoo Studio";
+        document.getElementById("shopTagline").value = "Custom Tattoos • Fine Line • Cover-ups • Aftercare";
+        document.getElementById("formatSelect").value = "format-studio";
+        document.getElementById("defaultRate").value = 1500;
+        document.getElementById("defaultDisc").value = 0;
+        document.getElementById("defaultTax").value = 0;
+        document.getElementById("lblCustName").textContent = "Client Name";
+        document.getElementById("lblArtist").textContent = "Tattoo Artist";
+        document.getElementById("artistName").placeholder = "e.g. Kabir";
+        document.getElementById("socialPlatform").value = "Instagram";
+        document.getElementById("socialHandle").value = "@blackink.studio";
+        document.getElementById("socialCta").value = "Follow our portfolio & share your healed tattoo story!";
+        document.getElementById("careNote").value = "Aftercare: Keep bandage/wrap on for 3–4 hrs. Wash gently with mild soap & water, pat dry, apply thin aftercare balm. Do not scratch, soak in water, or expose to direct sun.";
+        document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.tattoo[0];
+        items = [
+          { type: "service", name: "Custom Tattoo Session", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 2500, scaleByQty: false, disc: 0, tax: 0 },
+          { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, scaleByQty: false, disc: 0, tax: 0 }
+        ];
+        setBillingMode("both");
+      } else if (preset === "retail") {
+        document.getElementById("shopName").value = "Sharma General & Kirana Store";
+        document.getElementById("shopTagline").value = "Daily Needs • Grocery • Household";
+        document.getElementById("formatSelect").value = "format-classic";
+        document.getElementById("defaultRate").value = 100;
+        document.getElementById("defaultDisc").value = 0;
+        document.getElementById("defaultTax").value = 5;
+        document.getElementById("lblCustName").textContent = "Customer Name";
+        document.getElementById("lblArtist").textContent = "Counter Staff";
+        document.getElementById("artistName").placeholder = "e.g. Counter 1";
+        document.getElementById("socialPlatform").value = "WhatsApp Channel";
+        document.getElementById("socialHandle").value = "Sharma Store Updates";
+        document.getElementById("socialCta").value = "Join our channel for daily deals & home delivery!";
+        document.getElementById("careNote").value = "";
+        document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.retail[0];
+        items = [
+          { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
+        ];
+        setBillingMode("product");
+      } else {
+        document.getElementById("shopName").value = "Verma Repair & Electronics";
+        document.getElementById("shopTagline").value = "Sales • Servicing • Spare Parts";
+        document.getElementById("formatSelect").value = "format-modern";
+        document.getElementById("defaultRate").value = 300;
+        document.getElementById("defaultDisc").value = 0;
+        document.getElementById("defaultTax").value = 0;
+        document.getElementById("lblCustName").textContent = "Customer Name";
+        document.getElementById("lblArtist").textContent = "Technician";
+        document.getElementById("artistName").placeholder = "Optional";
+        document.getElementById("socialPlatform").value = "Instagram";
+        document.getElementById("socialHandle").value = "@verma.electronics";
+        document.getElementById("socialCta").value = "Follow us for offers, updates & new arrivals!";
+        document.getElementById("careNote").value = "";
+        document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.general[0];
+        items = [
+          { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, scaleByQty: true, disc: 0, tax: 0 }
+        ];
+        setBillingMode("both");
+      }
+    }
+
+    function setBillingMode(mode) {
+      billingMode = mode;
+      document.querySelectorAll(".mode-pills .pill-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(`mode-${mode}`).classList.add("active");
+
+      if (mode === "product" || mode === "service") {
+        items = items.map(it => ({ ...it, type: mode }));
+      }
+      updateModeLabels();
+      renderItemInputs();
+      render();
+    }
+
+    function updateModeLabels() {
+      const descLbl = document.getElementById("hdrDesc");
+      const qtyLbl = document.getElementById("hdrQty");
+      const rateLbl = document.getElementById("hdrRate");
+
+      if (currentPreset === "tattoo") {
+        descLbl.textContent = "Tattoo / Item";
+        qtyLbl.textContent = "Qty";
+        rateLbl.textContent = "Charge";
+      } else if (currentPreset === "salon") {
+        descLbl.textContent = "Service / Item";
+        qtyLbl.textContent = "Qty";
+        rateLbl.textContent = "Rate";
+      } else if (billingMode === "service") {
+        descLbl.textContent = "Service / Work";
+        qtyLbl.textContent = "Qty";
+        rateLbl.textContent = "Charge";
+      } else {
+        descLbl.textContent = "Item / Service";
+        qtyLbl.textContent = "Qty";
+        rateLbl.textContent = "Rate";
+      }
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentLogoData = evt.target.result;
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getShops() {
+      try {
+        return JSON.parse(localStorage.getItem(SHOP_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function setShops(obj) {
+      localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(obj));
+    }
+
+    function saveCurrentShopProfile() {
+      const name = document.getElementById("shopName").value.trim();
+      if (!name) return alert("Please enter a Shop / Studio Name first.");
+      const shops = getShops();
+      shops[name] = {
+        shopName: name,
+        shopTagline: document.getElementById("shopTagline").value,
+        shopPhone: document.getElementById("shopPhone").value,
+        shopAddress: document.getElementById("shopAddress").value,
+        shopTaxId: document.getElementById("shopTaxId").value,
+        format: document.getElementById("formatSelect").value,
+        upiId: document.getElementById("upiId").value.trim(),
+        defaultRate: parseFloat(document.getElementById("defaultRate").value) || 0,
+        defaultDisc: parseFloat(document.getElementById("defaultDisc").value) || 0,
+        defaultTax: parseFloat(document.getElementById("defaultTax").value) || 0,
+        socialPlatform: document.getElementById("socialPlatform").value,
+        socialHandle: document.getElementById("socialHandle").value.trim(),
+        socialCta: document.getElementById("socialCta").value.trim(),
+        currentPreset,
+        billingMode,
+        careNote: document.getElementById("careNote").value,
+        footerNote: document.getElementById("footerNote").value,
+        operatorRating: document.getElementById("operatorRating").value,
+        operatorFeedback: document.getElementById("operatorFeedback").value,
+        logo: currentLogoData,
+        rateCard
+      };
+      setShops(shops);
+      refreshShopDropdown(name);
+      alert(`Saved "${name}"!`);
+    }
+
+    function refreshShopDropdown(selectedName = "") {
+      const select = document.getElementById("savedShopsSelect");
+      const shops = getShops();
+      const names = Object.keys(shops);
+      select.innerHTML = `<option value="">-- Select Saved (${names.length}) --</option>`;
+      names.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        if (n === selectedName) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function loadSelectedShop() {
+      const name = document.getElementById("savedShopsSelect").value;
+      if (!name) return;
+      const shop = getShops()[name];
+      if (!shop) return;
+
+      syncPresetUI(shop.currentPreset || "general");
+
+      if (Array.isArray(shop.rateCard)) {
+        rateCard = shop.rateCard;
+        saveRateCard();
+        renderRateList();
+      }
+
+      document.getElementById("shopName").value = shop.shopName || "";
+      document.getElementById("shopTagline").value = shop.shopTagline || "";
+      document.getElementById("shopPhone").value = shop.shopPhone || "";
+      document.getElementById("shopAddress").value = shop.shopAddress || "";
+      document.getElementById("shopTaxId").value = shop.shopTaxId || "";
+      document.getElementById("formatSelect").value = shop.format || "format-modern";
+      document.getElementById("upiId").value = shop.upiId || "";
+      document.getElementById("defaultRate").value = shop.defaultRate ?? 100;
+      document.getElementById("defaultDisc").value = shop.defaultDisc ?? 0;
+      document.getElementById("defaultTax").value = shop.defaultTax ?? 0;
+      document.getElementById("socialPlatform").value = shop.socialPlatform || "";
+      document.getElementById("socialHandle").value = shop.socialHandle || "";
+      document.getElementById("socialCta").value = shop.socialCta || "";
+      document.getElementById("careNote").value = shop.careNote || "";
+      document.getElementById("footerNote").value = shop.footerNote || "";
+      document.getElementById("operatorRating").value = shop.operatorRating || "";
+      document.getElementById("operatorFeedback").value = shop.operatorFeedback || "";
+      currentLogoData = shop.logo || "";
+      setBillingMode(shop.billingMode || "both");
+    }
+
+    function resetShopFields() {
+      const emptyIds = ["shopName", "shopTagline", "shopPhone", "shopAddress", "shopTaxId", "upiId", "socialHandle", "artistName", "custWhatsapp", "careNote", "operatorRating", "operatorFeedback", "logoInput"];
+      emptyIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      document.getElementById("defaultRate").value = 100;
+      document.getElementById("defaultDisc").value = 0;
+      document.getElementById("defaultTax").value = 0;
+      currentLogoData = "";
+    }
+
+    function newBlankShop() {
+      document.getElementById("savedShopsSelect").value = "";
+      resetShopFields();
+      render();
+    }
+
+    function deleteSelectedShop() {
+      const name = document.getElementById("savedShopsSelect").value;
+      if (!name) return;
+      const shops = getShops();
+      delete shops[name];
+      setShops(shops);
+      refreshShopDropdown();
+      alert(`Deleted "${name}".`);
+    }
+
+    function renderItemInputs() {
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = "";
+      items.forEach((item, idx) => {
+        const defaultType = billingMode === "service" ? "service" : "product";
+        const currentType = billingMode === "both" ? (item.type || defaultType) : billingMode;
+        const unit = item.unit || "kg";
+        const minAttr = getMinQtyForUnit(unit);
+        const maxAttr = getMaxQtyForUnit(unit);
+        const scaleActive = Boolean(item.scaleByQty);
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <select ${billingMode !== "both" ? "disabled" : ""} onchange="updateItem(${idx}, 'type', this.value)">
+            <option value="product" ${currentType === "product" ? "selected" : ""}>Prod</option>
+            <option value="service" ${currentType === "service" ? "selected" : ""}>Serv</option>
+          </select>
+          <input type="text" value="${escapeHtml(item.name)}" placeholder="Description" oninput="updateItem(${idx}, 'name', this.value)" />
+          <input type="number" min="${minAttr}" max="${maxAttr}" step="any" value="${item.qty}" title="Min 1g • Max 10,000 kg" oninput="updateItem(${idx}, 'qty', this.value)" onblur="finalizeQty(${idx}, this.value)" />
+          <select onchange="updateItem(${idx}, 'unit', this.value)">
+            <option value="kg" ${unit === "kg" ? "selected" : ""}>kg</option>
+            <option value="g" ${unit === "g" ? "selected" : ""}>g</option>
+            <option value="pcs" ${unit === "pcs" ? "selected" : ""}>pcs</option>
+            <option value="hr" ${unit === "hr" ? "selected" : ""}>hr</option>
+            <option value="sess" ${unit === "sess" ? "selected" : ""}>sess</option>
+          </select>
+          <input type="number" min="0" step="any" value="${item.rate}" title="Rate for baseQty (${item.baseQty || 1} ${item.baseUnit || unit})" oninput="updateItem(${idx}, 'rate', this.value)" />
+          <input type="number" min="0" max="100" step="any" value="${item.disc}" oninput="updateItem(${idx}, 'disc', this.value)" />
+          <input type="number" min="0" max="100" step="any" value="${item.tax}" oninput="updateItem(${idx}, 'tax', this.value)" />
+          <button type="button" class="btn-scale ${scaleActive ? "active" : ""}" title="${scaleActive ? "Auto-scaling price with qty (Click to lock rate)" : "Fixed rate per qty (Click to auto-scale price with qty)"}" onclick="toggleScaleItem(${idx})">⚖</button>
+          <button type="button" class="btn-repeat" title="Repeat this line" onclick="repeatItem(${idx})">↻</button>
+          <button type="button" class="btn-danger" title="Remove line" onclick="removeItem(${idx})">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addItem() {
+      const type = currentPreset === "salon" || currentPreset === "tattoo" ? "service" : (billingMode === "service" ? "service" : "product");
+      const defaultUnit = type === "service" ? "sess" : "kg";
+      const defRate = parseFloat(document.getElementById("defaultRate").value) || 0;
+      const defDisc = parseFloat(document.getElementById("defaultDisc").value) || 0;
+      const defTax = parseFloat(document.getElementById("defaultTax").value) || 0;
+      items.push({
+        type,
+        name: type === "service" ? "New Service" : "New Item",
+        qty: 1,
+        unit: defaultUnit,
+        baseQty: 1,
+        baseUnit: defaultUnit,
+        rate: defRate,
+        scaleByQty: type === "product",
+        disc: defDisc,
+        tax: defTax
+      });
+      renderItemInputs();
+      render();
+    }
+
+    function removeItem(idx) {
+      if (items.length === 1) return;
+      items.splice(idx, 1);
+      renderItemInputs();
+      render();
+    }
+
+    function finalizeQty(idx, rawVal) {
+      if (!items[idx]) return;
+      const clamped = clampQtyToLimits(rawVal, items[idx].unit || "kg");
+      items[idx].qty = clamped;
+      renderItemInputs();
+      render();
+    }
+
+    function updateItem(idx, key, val) {
+      if (!items[idx]) return;
+      if (key === "name" || key === "type" || key === "unit") {
+        items[idx][key] = val;
+        if (key === "type") {
+          items[idx].scaleByQty = val === "product";
+          if (val === "service" && (items[idx].unit === "kg" || items[idx].unit === "g")) {
+            items[idx].unit = "sess";
+            items[idx].baseUnit = "sess";
+          }
+          renderItemInputs();
+        } else if (key === "unit") {
+          items[idx].qty = clampQtyToLimits(items[idx].qty, val);
+          renderItemInputs();
+        }
+        render();
+      } else if (key === "qty") {
+        const num = parseFloat(val);
+        const maxInUnit = getMaxQtyForUnit(items[idx].unit || "kg");
+        items[idx].qty = isNaN(num) ? getMinQtyForUnit(items[idx].unit || "kg") : Math.min(num, maxInUnit);
+        render();
+      } else {
+        const num = parseFloat(val) || 0;
+        items[idx][key] = num;
+        if (key === "rate" && !items[idx].baseQty) {
+          items[idx].baseQty = clampQtyToLimits(items[idx].qty, items[idx].unit || "kg");
+          items[idx].baseUnit = items[idx].unit || "kg";
+        }
+        render();
+      }
+    }
+
+    function render() {
+      const shopName = document.getElementById("shopName").value || "Business Name";
+      const shopTagline = document.getElementById("shopTagline").value;
+      const shopPhone = document.getElementById("shopPhone").value;
+      const shopAddress = document.getElementById("shopAddress").value;
+      const shopTaxId = document.getElementById("shopTaxId").value;
+      const formatClass = document.getElementById("formatSelect").value;
+      const upiId = document.getElementById("upiId").value.trim();
+      const socialPlatform = document.getElementById("socialPlatform").value;
+      const socialHandle = document.getElementById("socialHandle").value.trim();
+      const socialCta = document.getElementById("socialCta").value.trim();
+      const billNo = document.getElementById("billNo").value || "INV-001";
+      const billDate = document.getElementById("billDate").value;
+      const custName = document.getElementById("custName").value || "Client";
+      const custWhatsapp = document.getElementById("custWhatsapp").value.trim();
+      const artistName = document.getElementById("artistName").value.trim();
+      const careNote = document.getElementById("careNote").value.trim();
+      const footerNote = document.getElementById("footerNote").value;
+
+      const colDesc = currentPreset === "tattoo" ? "Tattoo / Item" : (currentPreset === "salon" ? "Service / Product" : "Description");
+      const colQty = currentPreset === "tattoo" ? "Sess/Qty" : (billingMode === "service" ? "Hrs/Unit" : "Qty");
+      const colRate = billingMode === "service" || currentPreset === "tattoo" ? "Charge" : "Rate";
+
+      const { subtotal, totalDiscount, totalTax, grandTotal, lineDetails } = calculateTotals();
+
+      const rowsHtml = lineDetails.map((it, i) => {
+        const isService = it.type === "service";
+        const badgeHtml = billingMode === "both"
+          ? `<span class="type-tag ${isService ? "tag-service" : "tag-product"}">${isService ? "Service" : "Product"}</span>`
+          : "";
+
+        return `
+          <tr>
+            <td>${i + 1}. ${escapeHtml(it.name || "Item")}${badgeHtml}</td>
+            <td class="num">${it.qty} ${escapeHtml(it.unit)}</td>
+            <td class="num">${it.effectiveRate.toFixed(2)}</td>
+            <td class="num">${it.lineTotal.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      let qrHtml = "";
+      if (upiId && grandTotal > 0) {
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${grandTotal.toFixed(2)}&cu=INR`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
+        qrHtml = `
+          <div class="qr-box">
+            <img src="${qrImgUrl}" alt="UPI QR Code" />
+            <div>
+              <div style="font-weight:700;">Scan & Pay ₹${grandTotal.toFixed(2)}</div>
+              <div style="font-size:11px;color:#475569;">${escapeHtml(upiId)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      let socialHtml = "";
+      if (socialPlatform && socialHandle) {
+        socialHtml = `
+          <div class="social-strip">
+            ${escapeHtml(socialPlatform)}: <strong>${escapeHtml(socialHandle)}</strong>${socialCta ? ` — ${escapeHtml(socialCta)}` : ""}
+          </div>
+        `;
+      }
+
+      const artistLabel = currentPreset === "tattoo" ? "Artist" : (currentPreset === "salon" ? "Stylist" : "Staff");
+      const careTitle = currentPreset === "tattoo" ? "Tattoo Aftercare Instructions" : "Care & Instructions";
+
+      const preview = document.getElementById("invoicePreview");
+      preview.className = `invoice ${formatClass}`;
+
+      preview.innerHTML = `
+        <div class="inv-header">
+          <div class="brand-left">
+            ${currentLogoData ? `<img class="shop-logo" src="${currentLogoData}" alt="Logo" />` : ""}
+            <div>
+              <h2 class="shop-name">${escapeHtml(shopName)}</h2>
+              ${shopTagline ? `<div class="shop-tagline">${escapeHtml(shopTagline)}</div>` : ""}
+              <div class="shop-meta">
+                ${shopAddress ? `${escapeHtml(shopAddress)}<br>` : ""}
+                ${shopPhone ? `Tel: ${escapeHtml(shopPhone)}<br>` : ""}
+                ${shopTaxId ? `${escapeHtml(shopTaxId)}` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="inv-meta">
+            <span class="inv-badge">${currentPreset === "tattoo" ? "STUDIO RECEIPT" : "INVOICE"}</span><br>
+            <strong>No:</strong> ${escapeHtml(billNo)}<br>
+            <strong>Date:</strong> ${escapeHtml(billDate || "-")}
+          </div>
+        </div>
+
+        <div class="party-box">
+          <div><strong>Client:</strong> ${escapeHtml(custName)}${custWhatsapp ? ` (${escapeHtml(custWhatsapp)})` : ""}</div>
+          ${artistName ? `<div><strong>${artistLabel}:</strong> ${escapeHtml(artistName)}</div>` : ""}
+        </div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>${colDesc}</th>
+              <th class="num">${colQty}</th>
+              <th class="num">${colRate}</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        ${careNote ? `<div class="care-box"><strong>${careTitle}:</strong> ${escapeHtml(careNote)}</div>` : ""}
+
+        <div class="totals">
+          <div class="totals-box">
+            <div class="totals-row"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
+            <div class="totals-row"><span>Discount</span><span>-${totalDiscount.toFixed(2)}</span></div>
+            <div class="totals-row"><span>Tax</span><span>+${totalTax.toFixed(2)}</span></div>
+            <div class="totals-row grand-total"><span>Total</span><span>${grandTotal.toFixed(2)}</span></div>
+          </div>
+        </div>
+
+        <div class="inv-footer">
+          <div>
+            ${qrHtml}
+            <div>${escapeHtml(footerNote)}</div>
+            ${socialHtml}
+          </div>
+          <div class="sign-box">___________________<br>${artistName ? escapeHtml(artistName) : "Authorized Sign"}</div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
