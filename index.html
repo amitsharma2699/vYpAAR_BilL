@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill — Market-Ready Custom Billing & Studio Suite</title>
+  <title>VyaparBill — Auto-Unique Invoice & Custom Billing Suite</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -92,6 +92,14 @@
       font-size: 11px;
       margin-top: 4px;
       width: 100%;
+    }
+
+    .btn-inline-mini {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 4px 8px;
+      font-size: 11px;
+      margin-top: 4px;
     }
 
     .btn-quick-add {
@@ -337,7 +345,6 @@
       margin-bottom: 6px;
     }
 
-    /* Live Invoice Preview */
     .preview-wrap {
       display: flex;
       justify-content: center;
@@ -566,7 +573,6 @@
       font-weight: 600;
     }
 
-    /* Format Themes */
     .invoice.format-classic { border: 2px solid #0f172a; border-radius: 0; }
     .invoice.format-classic .inv-header { border-bottom: 2px solid #0f172a; }
     .invoice.format-classic .shop-name,
@@ -611,12 +617,13 @@
   <header>
     <div class="brand-title">
       <h1>VyaparBill Studio</h1>
-      <span class="brand-pill">Market Ready</span>
+      <span class="brand-pill">Auto-Unique Invoice</span>
     </div>
     <div class="actions">
+      <button class="btn-secondary" onclick="startNewBill()">New Bill</button>
       <button class="btn-success" onclick="saveCurrentShopProfile()">Save Shop</button>
-      <button class="btn-whatsapp" onclick="shareOnWhatsApp()">Share on WhatsApp</button>
-      <button class="btn-primary" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn-whatsapp" onclick="handleWhatsAppAction()">Share on WhatsApp</button>
+      <button class="btn-primary" onclick="handlePrintAction()">Print / Save PDF</button>
     </div>
   </header>
 
@@ -642,7 +649,7 @@
       <div class="section-title">1. Shop / Studio Details</div>
       <div class="field">
         <label>Business / Studio Name</label>
-        <input type="text" id="shopName" value="Sharma General & Kirana Store" oninput="render()" />
+        <input type="text" id="shopName" value="Sharma General & Kirana Store" oninput="refreshUniqueInvoiceIfNeeded(); render();" />
       </div>
       <div class="grid-2">
         <div class="field">
@@ -776,11 +783,12 @@
         <button type="button" id="mode-service" class="pill-btn" onclick="setBillingMode('service')">Services Only</button>
       </div>
 
-      <div class="section-title">6. Bill, Client & WhatsApp Number</div>
+      <div class="section-title">6. Unique Invoice No., Date & Client</div>
       <div class="grid-2">
         <div class="field">
-          <label>Bill / Receipt No.</label>
-          <input type="text" id="billNo" value="INV-2026-01" oninput="render()" />
+          <label>Unique Invoice No. (Auto-Generated)</label>
+          <input type="text" id="billNo" oninput="render()" />
+          <button type="button" class="btn-inline-mini" onclick="generateNextInvoiceNumber(true)">↻ Generate Next Unique No.</button>
         </div>
         <div class="field">
           <label>Date</label>
@@ -879,8 +887,9 @@
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_market_v1";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_market_v1";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_unique_v1";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_unique_v1";
+    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v1";
 
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
@@ -888,6 +897,7 @@
     let currentLogoData = "";
     let currentPreset = "general";
     let billingMode = "both";
+    let autoInvoiceActive = true;
     let items = [
       { type: "product", name: "Basmati Rice (5kg pack)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
     ];
@@ -926,7 +936,118 @@
     updateModeLabels();
     renderRateList();
     renderItemInputs();
+    generateNextInvoiceNumber(false);
     syncPaymentStatus();
+
+    function getSeqStore() {
+      try {
+        return JSON.parse(localStorage.getItem(SEQ_STORAGE_KEY) || '{"counters":{},"used":{}}');
+      } catch {
+        return { counters: {}, used: {} };
+      }
+    }
+
+    function saveSeqStore(store) {
+      localStorage.setItem(SEQ_STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function getShopPrefix() {
+      const shopName = (document.getElementById("shopName").value || "").trim();
+      const letters = shopName.replace(/[^a-zA-Z]/g, "").toUpperCase();
+      if (letters.length >= 2) return letters.slice(0, 3);
+      if (currentPreset === "salon") return "SLN";
+      if (currentPreset === "tattoo") return "TAT";
+      if (currentPreset === "retail") return "RET";
+      return "INV";
+    }
+
+    function buildFormattedInvoiceNo(prefix, seqNum) {
+      const dateStr = (document.getElementById("billDate").value || "").replace(/-/g, "").slice(2, 8);
+      const yymmdd = dateStr.length === 6 ? dateStr : "261214";
+      const padded = String(seqNum).padStart(4, "0");
+      return `${prefix}-${yymmdd}-${padded}`;
+    }
+
+    // Generates a unique invoice number per shop; advances counter when `advanceCounter` is true
+    function generateNextInvoiceNumber(advanceCounter = true) {
+      const prefix = getShopPrefix();
+      const store = getSeqStore();
+      let nextNum = (store.counters[prefix] || 0) + (advanceCounter ? 1 : 1);
+
+      let candidate = buildFormattedInvoiceNo(prefix, nextNum);
+      while (store.used[candidate]) {
+        nextNum += 1;
+        candidate = buildFormattedInvoiceNo(prefix, nextNum);
+      }
+
+      if (advanceCounter) {
+        store.counters[prefix] = nextNum;
+        saveSeqStore(store);
+      }
+
+      autoInvoiceActive = true;
+      document.getElementById("billNo").value = candidate;
+      render();
+      return candidate;
+    }
+
+    function commitCurrentInvoiceNumberAsUsed() {
+      const currentNo = (document.getElementById("billNo").value || "").trim();
+      if (!currentNo) return;
+      const prefix = getShopPrefix();
+      const store = getSeqStore();
+      store.used[currentNo] = true;
+
+      const match = currentNo.match(/(\d+)$/);
+      if (match) {
+        const parsedNum = parseInt(match[1], 10);
+        if (!isNaN(parsedNum) && parsedNum > (store.counters[prefix] || 0)) {
+          store.counters[prefix] = parsedNum;
+        }
+      }
+      saveSeqStore(store);
+    }
+
+    function refreshUniqueInvoiceIfNeeded() {
+      if (autoInvoiceActive) {
+        generateNextInvoiceNumber(false);
+      }
+    }
+
+    function startNewBill() {
+      commitCurrentInvoiceNumberAsUsed();
+      items = [
+        {
+          type: currentPreset === "service" || currentPreset === "salon" || currentPreset === "tattoo" ? "service" : "product",
+          name: "",
+          qty: 1,
+          unit: currentPreset === "salon" || currentPreset === "tattoo" ? "sess" : "kg",
+          baseQty: 1,
+          baseUnit: currentPreset === "salon" || currentPreset === "tattoo" ? "sess" : "kg",
+          rate: parseFloat(document.getElementById("defaultRate").value) || 0,
+          scaleByQty: currentPreset === "retail" || currentPreset === "general",
+          disc: parseFloat(document.getElementById("defaultDisc").value) || 0,
+          tax: parseFloat(document.getElementById("defaultTax").value) || 0
+        }
+      ];
+      document.getElementById("custName").value = "Walk-in Client";
+      document.getElementById("custWhatsapp").value = "";
+      document.getElementById("billDate").valueAsDate = new Date();
+      generateNextInvoiceNumber(true);
+      renderItemInputs();
+      syncPaymentStatus();
+    }
+
+    function handlePrintAction() {
+      commitCurrentInvoiceNumberAsUsed();
+      window.print();
+      generateNextInvoiceNumber(true);
+    }
+
+    function handleWhatsAppAction() {
+      commitCurrentInvoiceNumberAsUsed();
+      shareOnWhatsApp();
+    }
 
     function toKgFactor(unit) {
       return unit === "g" ? 0.001 : 1;
@@ -1032,7 +1153,7 @@
     function shareOnWhatsApp() {
       const shopName = document.getElementById("shopName").value.trim() || "Business";
       const shopPhone = document.getElementById("shopPhone").value.trim();
-      const billNo = document.getElementById("billNo").value.trim() || "INV-001";
+      const billNo = document.getElementById("billNo").value.trim() || generateNextInvoiceNumber(true);
       const billDate = document.getElementById("billDate").value || "-";
       const custName = document.getElementById("custName").value.trim() || "Client";
       const paymentMode = document.getElementById("paymentMode").value;
@@ -1058,7 +1179,7 @@
       const parts = [
         `*${shopName}*`,
         shopPhone ? `Contact: ${shopPhone}` : "",
-        `Bill No: *${billNo}* | Date: ${billDate}`,
+        `Invoice No: *${billNo}* | Date: ${billDate}`,
         `Client: ${custName}`,
         "------------------",
         linesText,
@@ -1289,6 +1410,7 @@
           { type: "service", name: "Haircut & Styling", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 200, scaleByQty: false, disc: 0, tax: 0 },
           { type: "product", name: "Matte Hair Wax", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 350, scaleByQty: false, disc: 0, tax: 0 }
         ];
+        generateNextInvoiceNumber(false);
         setBillingMode("both");
       } else if (preset === "tattoo") {
         document.getElementById("shopName").value = "BlackInk Tattoo Studio";
@@ -1309,6 +1431,7 @@
           { type: "service", name: "Custom Tattoo Session", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 2500, scaleByQty: false, disc: 0, tax: 0 },
           { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, scaleByQty: false, disc: 0, tax: 0 }
         ];
+        generateNextInvoiceNumber(false);
         setBillingMode("both");
       } else if (preset === "retail") {
         document.getElementById("shopName").value = "Sharma General & Kirana Store";
@@ -1328,6 +1451,7 @@
         items = [
           { type: "product", name: "Basmati Rice (5kg)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
         ];
+        generateNextInvoiceNumber(false);
         setBillingMode("product");
       } else {
         document.getElementById("shopName").value = "Verma Repair & Electronics";
@@ -1347,6 +1471,7 @@
         items = [
           { type: "product", name: "Standard Item", qty: 1, unit: "kg", baseQty: 1, baseUnit: "kg", rate: 250, scaleByQty: true, disc: 0, tax: 0 }
         ];
+        generateNextInvoiceNumber(false);
         setBillingMode("both");
       }
     }
@@ -1493,6 +1618,7 @@
       document.getElementById("operatorRating").value = shop.operatorRating || "";
       document.getElementById("operatorFeedback").value = shop.operatorFeedback || "";
       currentLogoData = shop.logo || "";
+      generateNextInvoiceNumber(false);
       setBillingMode(shop.billingMode || "both");
     }
 
@@ -1513,6 +1639,7 @@
     function newBlankShop() {
       document.getElementById("savedShopsSelect").value = "";
       resetShopFields();
+      generateNextInvoiceNumber(false);
       syncPaymentStatus();
     }
 
