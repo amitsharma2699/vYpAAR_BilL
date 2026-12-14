@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill — Auto-Unique Invoice & Custom Billing Suite</title>
+  <title>VyaparBill — Customer Receipt & Dukandar Copy Suite</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -345,11 +345,54 @@
       margin-bottom: 6px;
     }
 
+    /* Preview & Dual Receipts */
     .preview-wrap {
       display: flex;
-      justify-content: center;
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
       padding: 10px;
+    }
+
+    .copy-switcher-bar {
+      width: 100%;
+      max-width: 750px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .copy-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .receipts-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .copy-divider {
+      width: 100%;
+      max-width: 750px;
+      border-top: 2px dashed #94a3b8;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      padding-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
 
     .invoice {
@@ -360,6 +403,43 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .copy-tag-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .copy-tag-customer {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .copy-tag-shop {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .shop-record-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f172a;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #1e293b;
+      line-height: 1.5;
     }
 
     .inv-header {
@@ -573,6 +653,7 @@
       font-weight: 600;
     }
 
+    /* Format Themes */
     .invoice.format-classic { border: 2px solid #0f172a; border-radius: 0; }
     .invoice.format-classic .inv-header { border-bottom: 2px solid #0f172a; }
     .invoice.format-classic .shop-name,
@@ -605,8 +686,10 @@
     }
 
     @media print {
-      header, .editor-panel { display: none !important; }
+      header, .editor-panel, .copy-switcher-bar { display: none !important; }
       body, .container, .preview-wrap { background: #ffffff; padding: 0; margin: 0; }
+      .receipts-stack { gap: 18px; }
+      .copy-divider { page-break-before: always; border: none; padding: 0; margin: 0; height: 0; overflow: hidden; }
       .invoice { box-shadow: none; border: none; max-width: 100%; }
       .invoice.format-thermal { max-width: 80mm; }
       .social-strip { border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a; }
@@ -617,7 +700,7 @@
   <header>
     <div class="brand-title">
       <h1>VyaparBill Studio</h1>
-      <span class="brand-pill">Auto-Unique Invoice</span>
+      <span class="brand-pill">Customer + Dukandar Copy</span>
     </div>
     <div class="actions">
       <button class="btn-secondary" onclick="startNewBill()">New Bill</button>
@@ -846,12 +929,12 @@
         </div>
       </div>
 
-      <div class="section-title">9. Care / Aftercare Note (Shown on Bill)</div>
+      <div class="section-title">9. Care / Aftercare Note (Shown on Customer Receipt)</div>
       <div class="field">
         <textarea id="careNote" placeholder="e.g. Tattoo aftercare or hair/skin care instructions..." oninput="render()"></textarea>
       </div>
 
-      <div class="section-title">10. Interesting Footer Note (Shown on Bill)</div>
+      <div class="section-title">10. Interesting Footer Note (Shown on Customer Receipt)</div>
       <div class="field">
         <label>Pick a Catchy Footer Suggestion</label>
         <select id="footerPresetSelect" onchange="applyFooterSuggestion()">
@@ -862,12 +945,12 @@
         <input type="text" id="footerNote" value="Har din ki zaroorat, bharose ke saath. Ghar ke kisi bhi saaman ke liye ek call ya message kaafi hai!" oninput="render()" />
       </div>
 
-      <!-- Strictly Operator-Only Feedback Box (Never rendered in preview, print, or WhatsApp share) -->
+      <!-- Internal Operator Feedback Box (Shown only on Dukandar Copy when enabled, never on Customer Receipt or WhatsApp) -->
       <div class="private-feedback-box">
-        <span class="private-badge">Operator Only • Hidden from Customer</span>
+        <span class="private-badge">Dukandar / Operator Note • Hidden from Customer Receipt</span>
         <div class="field" style="margin-bottom:8px;">
           <label>Shop / Billing Feedback Rating</label>
-          <select id="operatorRating">
+          <select id="operatorRating" onchange="render()">
             <option value="">-- Select rating --</option>
             <option value="5 - Smooth & Fast">5 - Smooth & Fast</option>
             <option value="4 - Good, Minor Tweaks Needed">4 - Good, Minor Tweaks Needed</option>
@@ -875,21 +958,29 @@
           </select>
         </div>
         <div class="field" style="margin-bottom:0;">
-          <label>Private Feedback / Improvement Note (For Bill Maker Only)</label>
-          <textarea id="operatorFeedback" placeholder="Dukandar ka feedback ya jo cheez sudharni ho yahan likhein (bill par nahi dikhega)..."></textarea>
+          <label>Private Feedback / Dukandar Record Note</label>
+          <textarea id="operatorFeedback" placeholder="Dukandar ka feedback ya internal record note yahan likhein..." oninput="render()"></textarea>
         </div>
       </div>
     </div>
 
     <div class="preview-wrap">
-      <div id="invoicePreview" class="invoice format-modern"></div>
+      <div class="copy-switcher-bar">
+        <strong style="font-size:13px;">Receipt View & Print Copy:</strong>
+        <div class="copy-pills">
+          <button type="button" id="copy-customer" class="pill-btn active" onclick="setCopyMode('customer')">Customer Receipt</button>
+          <button type="button" id="copy-shop" class="pill-btn" onclick="setCopyMode('shop')">Dukaan Copy</button>
+          <button type="button" id="copy-both" class="pill-btn" onclick="setCopyMode('both')">Both Copies (2-in-1)</button>
+        </div>
+      </div>
+      <div id="receiptsStack" class="receipts-stack"></div>
     </div>
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_unique_v1";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_unique_v1";
-    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v1";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_dual_v1";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_dual_v1";
+    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_dual_v1";
 
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
@@ -897,6 +988,7 @@
     let currentLogoData = "";
     let currentPreset = "general";
     let billingMode = "both";
+    let copyMode = "customer"; // 'customer' | 'shop' | 'both'
     let autoInvoiceActive = true;
     let items = [
       { type: "product", name: "Basmati Rice (5kg pack)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
@@ -939,6 +1031,14 @@
     generateNextInvoiceNumber(false);
     syncPaymentStatus();
 
+    function setCopyMode(mode) {
+      copyMode = mode;
+      document.querySelectorAll(".copy-pills .pill-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById(`copy-${mode}`);
+      if (btn) btn.classList.add("active");
+      render();
+    }
+
     function getSeqStore() {
       try {
         return JSON.parse(localStorage.getItem(SEQ_STORAGE_KEY) || '{"counters":{},"used":{}}');
@@ -968,7 +1068,6 @@
       return `${prefix}-${yymmdd}-${padded}`;
     }
 
-    // Generates a unique invoice number per shop; advances counter when `advanceCounter` is true
     function generateNextInvoiceNumber(advanceCounter = true) {
       const prefix = getShopPrefix();
       const store = getSeqStore();
@@ -1150,6 +1249,7 @@
       render();
     }
 
+    // WhatsApp message always sends the clean Customer Receipt summary
     function shareOnWhatsApp() {
       const shopName = document.getElementById("shopName").value.trim() || "Business";
       const shopPhone = document.getElementById("shopPhone").value.trim();
@@ -1177,7 +1277,7 @@
         : "";
 
       const parts = [
-        `*${shopName}*`,
+        `*${shopName} — Customer Receipt*`,
         shopPhone ? `Contact: ${shopPhone}` : "",
         `Invoice No: *${billNo}* | Date: ${billDate}`,
         `Client: ${custName}`,
@@ -1558,6 +1658,7 @@
         socialCta: document.getElementById("socialCta").value.trim(),
         currentPreset,
         billingMode,
+        copyMode,
         careNote: document.getElementById("careNote").value,
         footerNote: document.getElementById("footerNote").value,
         operatorRating: document.getElementById("operatorRating").value,
@@ -1618,6 +1719,7 @@
       document.getElementById("operatorRating").value = shop.operatorRating || "";
       document.getElementById("operatorFeedback").value = shop.operatorFeedback || "";
       currentLogoData = shop.logo || "";
+      if (shop.copyMode) setCopyMode(shop.copyMode);
       generateNextInvoiceNumber(false);
       setBillingMode(shop.billingMode || "both");
     }
@@ -1759,6 +1861,99 @@
       }
     }
 
+    function buildSingleReceiptHtml(variant, data) {
+      const isCustomer = variant === "customer";
+      const copyBanner = isCustomer
+        ? `<div class="copy-tag-banner copy-tag-customer"><span>Customer Receipt</span><span>Keep This Copy</span></div>`
+        : `<div class="copy-tag-banner copy-tag-shop"><span>Dukaan / Office Copy</span><span>Shop Record</span></div>`;
+
+      const shopRecordBlock = !isCustomer ? `
+        <div class="shop-record-box">
+          <strong>Dukaan Record Details:</strong><br>
+          Payment Mode: <strong>${escapeHtml(data.paymentMode)}</strong> • Status: <strong>${escapeHtml(data.status)}</strong> (Paid: ₹${data.paidAmt.toFixed(2)}${data.balanceDue > 0 ? `, Due: ₹${data.balanceDue.toFixed(2)}` : ""})<br>
+          ${data.artistName ? `${escapeHtml(data.artistLabel)}: <strong>${escapeHtml(data.artistName)}</strong><br>` : ""}
+          ${data.operatorRating ? `Rating: <strong>${escapeHtml(data.operatorRating)}</strong><br>` : ""}
+          ${data.operatorFeedback ? `Internal Note: ${escapeHtml(data.operatorFeedback)}` : "Internal Note: —"}
+        </div>
+      ` : "";
+
+      const careAndSocialBlock = isCustomer ? `
+        ${data.careNote ? `<div class="care-box"><strong>${escapeHtml(data.careTitle)}:</strong> ${escapeHtml(data.careNote)}</div>` : ""}
+      ` : "";
+
+      const footerLeftExtra = isCustomer ? `
+        <div>${escapeHtml(data.footerNote)}</div>
+        ${data.socialHtml}
+      ` : `
+        <div>Dukaan Copy — For accounting & record keeping.</div>
+      `;
+
+      return `
+        <div class="invoice ${data.formatClass}">
+          ${copyBanner}
+          <div class="inv-header">
+            <div class="brand-left">
+              ${data.currentLogoData ? `<img class="shop-logo" src="${data.currentLogoData}" alt="Logo" />` : ""}
+              <div>
+                <h2 class="shop-name">${escapeHtml(data.shopName)}</h2>
+                ${data.shopTagline ? `<div class="shop-tagline">${escapeHtml(data.shopTagline)}</div>` : ""}
+                <div class="shop-meta">
+                  ${data.shopAddress ? `${escapeHtml(data.shopAddress)}<br>` : ""}
+                  ${data.shopPhone ? `Tel: ${escapeHtml(data.shopPhone)}<br>` : ""}
+                  ${data.shopTaxId ? `${escapeHtml(data.shopTaxId)}` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="inv-meta">
+              <span class="inv-badge">${isCustomer ? "CUSTOMER RECEIPT" : "DUKAAN COPY"}</span><br>
+              <strong>No:</strong> ${escapeHtml(data.billNo)}<br>
+              <strong>Date:</strong> ${escapeHtml(data.billDate || "-")}<br>
+              <span class="status-pill ${data.statusBadgeClass}">${escapeHtml(data.status)} • ${escapeHtml(data.paymentMode)}</span>
+            </div>
+          </div>
+
+          <div class="party-box">
+            <div><strong>Client:</strong> ${escapeHtml(data.custName)}${data.custWhatsapp ? ` (${escapeHtml(data.custWhatsapp)})` : ""}</div>
+            ${data.artistName ? `<div><strong>${escapeHtml(data.artistLabel)}:</strong> ${escapeHtml(data.artistName)}</div>` : ""}
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>${escapeHtml(data.colDesc)}</th>
+                <th class="num">${escapeHtml(data.colQty)}</th>
+                <th class="num">${escapeHtml(data.colRate)}</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${data.rowsHtml}</tbody>
+          </table>
+
+          ${careAndSocialBlock}
+          ${shopRecordBlock}
+
+          <div class="totals">
+            <div class="totals-box">
+              <div class="totals-row"><span>Subtotal</span><span>${data.subtotal.toFixed(2)}</span></div>
+              <div class="totals-row"><span>Discount</span><span>-${data.totalDiscount.toFixed(2)}</span></div>
+              ${data.taxRowsHtml}
+              <div class="totals-row grand-total"><span>Grand Total</span><span>${data.grandTotal.toFixed(2)}</span></div>
+              <div class="totals-row"><span>Paid (${escapeHtml(data.paymentMode)})</span><span>${data.paidAmt.toFixed(2)}</span></div>
+              ${data.balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${data.balanceDue.toFixed(2)}</span></div>` : ""}
+            </div>
+          </div>
+
+          <div class="inv-footer">
+            <div>
+              ${isCustomer ? data.qrHtml : ""}
+              ${footerLeftExtra}
+            </div>
+            <div class="sign-box">___________________<br>${isCustomer ? "Authorized Sign" : (data.artistName ? escapeHtml(data.artistName) : "Dukaan Sign")}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const shopName = document.getElementById("shopName").value || "Business Name";
       const shopTagline = document.getElementById("shopTagline").value;
@@ -1779,13 +1974,14 @@
       const artistName = document.getElementById("artistName").value.trim();
       const careNote = document.getElementById("careNote").value.trim();
       const footerNote = document.getElementById("footerNote").value;
+      const operatorRating = document.getElementById("operatorRating").value;
+      const operatorFeedback = document.getElementById("operatorFeedback").value.trim();
 
       const colDesc = currentPreset === "tattoo" ? "Tattoo / Item" : (currentPreset === "salon" ? "Service / Product" : "Description");
       const colQty = currentPreset === "tattoo" ? "Sess/Qty" : (billingMode === "service" ? "Hrs/Unit" : "Qty");
       const colRate = billingMode === "service" || currentPreset === "tattoo" ? "Charge" : "Rate";
 
       const { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
-
       const statusBadgeClass = status === "Paid" ? "st-paid" : (status === "Partial" ? "st-partial" : "st-due");
 
       const rowsHtml = lineDetails.map((it, i) => {
@@ -1839,82 +2035,33 @@
         `;
       }
 
-      let socialHtml = "";
-      if (socialPlatform && socialHandle) {
-        socialHtml = `
-          <div class="social-strip">
-            ${escapeHtml(socialPlatform)}: <strong>${escapeHtml(socialHandle)}</strong>${socialCta ? ` — ${escapeHtml(socialCta)}` : ""}
-          </div>
-        `;
-      }
+      const socialHtml = socialPlatform && socialHandle
+        ? `<div class="social-strip">${escapeHtml(socialPlatform)}: <strong>${escapeHtml(socialHandle)}</strong>${socialCta ? ` — ${escapeHtml(socialCta)}` : ""}</div>`
+        : "";
 
       const artistLabel = currentPreset === "tattoo" ? "Artist" : (currentPreset === "salon" ? "Stylist" : "Staff");
       const careTitle = currentPreset === "tattoo" ? "Tattoo Aftercare Instructions" : "Care & Instructions";
 
-      const preview = document.getElementById("invoicePreview");
-      preview.className = `invoice ${formatClass}`;
+      const payload = {
+        shopName, shopTagline, shopPhone, shopAddress, shopTaxId, formatClass,
+        paymentMode, upiId, billNo, billDate, custName, custWhatsapp, artistName,
+        careNote, footerNote, operatorRating, operatorFeedback, colDesc, colQty, colRate,
+        subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status,
+        statusBadgeClass, rowsHtml, taxRowsHtml, qrHtml, socialHtml, artistLabel, careTitle,
+        currentLogoData
+      };
 
-      preview.innerHTML = `
-        <div class="inv-header">
-          <div class="brand-left">
-            ${currentLogoData ? `<img class="shop-logo" src="${currentLogoData}" alt="Logo" />` : ""}
-            <div>
-              <h2 class="shop-name">${escapeHtml(shopName)}</h2>
-              ${shopTagline ? `<div class="shop-tagline">${escapeHtml(shopTagline)}</div>` : ""}
-              <div class="shop-meta">
-                ${shopAddress ? `${escapeHtml(shopAddress)}<br>` : ""}
-                ${shopPhone ? `Tel: ${escapeHtml(shopPhone)}<br>` : ""}
-                ${shopTaxId ? `${escapeHtml(shopTaxId)}` : ""}
-              </div>
-            </div>
-          </div>
-          <div class="inv-meta">
-            <span class="inv-badge">${currentPreset === "tattoo" ? "STUDIO RECEIPT" : "INVOICE"}</span><br>
-            <strong>No:</strong> ${escapeHtml(billNo)}<br>
-            <strong>Date:</strong> ${escapeHtml(billDate || "-")}<br>
-            <span class="status-pill ${statusBadgeClass}">${escapeHtml(status)} • ${escapeHtml(paymentMode)}</span>
-          </div>
-        </div>
-
-        <div class="party-box">
-          <div><strong>Client:</strong> ${escapeHtml(custName)}${custWhatsapp ? ` (${escapeHtml(custWhatsapp)})` : ""}</div>
-          ${artistName ? `<div><strong>${artistLabel}:</strong> ${escapeHtml(artistName)}</div>` : ""}
-        </div>
-
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th>${colDesc}</th>
-              <th class="num">${colQty}</th>
-              <th class="num">${colRate}</th>
-              <th class="num">Amount</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-
-        ${careNote ? `<div class="care-box"><strong>${careTitle}:</strong> ${escapeHtml(careNote)}</div>` : ""}
-
-        <div class="totals">
-          <div class="totals-box">
-            <div class="totals-row"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
-            <div class="totals-row"><span>Discount</span><span>-${totalDiscount.toFixed(2)}</span></div>
-            ${taxRowsHtml}
-            <div class="totals-row grand-total"><span>Grand Total</span><span>${grandTotal.toFixed(2)}</span></div>
-            <div class="totals-row"><span>Paid (${escapeHtml(paymentMode)})</span><span>${paidAmt.toFixed(2)}</span></div>
-            ${balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${balanceDue.toFixed(2)}</span></div>` : ""}
-          </div>
-        </div>
-
-        <div class="inv-footer">
-          <div>
-            ${qrHtml}
-            <div>${escapeHtml(footerNote)}</div>
-            ${socialHtml}
-          </div>
-          <div class="sign-box">___________________<br>${artistName ? escapeHtml(artistName) : "Authorized Sign"}</div>
-        </div>
-      `;
+      const stack = document.getElementById("receiptsStack");
+      if (copyMode === "customer") {
+        stack.innerHTML = buildSingleReceiptHtml("customer", payload);
+      } else if (copyMode === "shop") {
+        stack.innerHTML = buildSingleReceiptHtml("shop", payload);
+      } else {
+        stack.innerHTML =
+          buildSingleReceiptHtml("customer", payload) +
+          `<div class="copy-divider">--- Cut / Next Copy: Dukaan Copy ---</div>` +
+          buildSingleReceiptHtml("shop", payload);
+      }
     }
 
     function escapeHtml(str) {
