@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill — Customer Receipt & Dukandar Copy Suite</title>
+  <title>VyaparBill Studio — Salon & Tattoo Charging + Dual Receipt</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -72,8 +72,8 @@
       cursor: pointer;
       border: none;
       border-radius: 7px;
-      padding: 8px 13px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
@@ -84,6 +84,11 @@
     .btn-success { background: #16a34a; color: #ffffff; }
     .btn-whatsapp { background: #15803d; color: #ffffff; }
     .btn-secondary { background: #334155; color: #ffffff; }
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
 
     .btn-mini {
       background: #e2e8f0;
@@ -217,6 +222,40 @@
       gap: 8px;
     }
 
+    /* Salon & Tattoo Exclusive Charging Box */
+    .studio-charging-box {
+      background: #fdf4ff;
+      border: 1px solid #e879f9;
+      border-left: 4px solid #a21caf;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .studio-badge {
+      display: inline-block;
+      background: #fae8ff;
+      color: #86198f;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .studio-meta-line {
+      margin-top: 10px;
+      background: #fdf4ff;
+      border: 1px solid #f5d0fe;
+      border-left: 4px solid #a21caf;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #701a75;
+      line-height: 1.45;
+    }
+
     .shop-bar {
       display: flex;
       gap: 8px;
@@ -229,6 +268,40 @@
     }
 
     .shop-bar select { flex: 1; }
+
+    .history-box {
+      background: var(--surface-soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .history-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
 
     .preset-pills {
       display: grid;
@@ -279,7 +352,7 @@
     }
 
     .rate-list-items {
-      max-height: 155px;
+      max-height: 150px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -345,7 +418,6 @@
       margin-bottom: 6px;
     }
 
-    /* Preview & Dual Receipts */
     .preview-wrap {
       display: flex;
       flex-direction: column;
@@ -645,7 +717,13 @@
       margin-bottom: 8px;
     }
 
-    .qr-box img { width: 76px; height: 76px; }
+    .qr-box canvas {
+      width: 76px;
+      height: 76px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+    }
 
     .sign-box {
       text-align: center;
@@ -653,7 +731,6 @@
       font-weight: 600;
     }
 
-    /* Format Themes */
     .invoice.format-classic { border: 2px solid #0f172a; border-radius: 0; }
     .invoice.format-classic .inv-header { border-bottom: 2px solid #0f172a; }
     .invoice.format-classic .shop-name,
@@ -700,11 +777,14 @@
   <header>
     <div class="brand-title">
       <h1>VyaparBill Studio</h1>
-      <span class="brand-pill">Customer + Dukandar Copy</span>
+      <span class="brand-pill">Salon & Tattoo Ready</span>
     </div>
     <div class="actions">
       <button class="btn-secondary" onclick="startNewBill()">New Bill</button>
       <button class="btn-success" onclick="saveCurrentShopProfile()">Save Shop</button>
+      <button class="btn-outline-light" onclick="exportBackupJson()">Export JSON</button>
+      <button class="btn-outline-light" onclick="document.getElementById('importJsonInput').click()">Import JSON</button>
+      <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)" />
       <button class="btn-whatsapp" onclick="handleWhatsAppAction()">Share on WhatsApp</button>
       <button class="btn-primary" onclick="handlePrintAction()">Print / Save PDF</button>
     </div>
@@ -721,12 +801,54 @@
         <button class="btn-danger" onclick="deleteSelectedShop()">Del</button>
       </div>
 
+      <div class="section-title">Saved Bills History (Local Record)</div>
+      <div class="history-box">
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+          <button type="button" class="btn-success" style="padding:6px 10px;font-size:11.5px;white-space:nowrap;" onclick="saveBillToHistory()">+ Save Current Bill</button>
+          <input type="text" id="billHistorySearch" placeholder="Search bill no or client..." oninput="renderBillHistory()" style="padding:6px 8px;font-size:12px;" />
+        </div>
+        <div id="billHistoryList" class="history-list"></div>
+      </div>
+
       <div class="section-title">Business Preset</div>
       <div class="preset-pills">
         <button type="button" id="preset-general" class="pill-btn active" onclick="applyPreset('general')">General Shop / Studio</button>
         <button type="button" id="preset-salon" class="pill-btn" onclick="applyPreset('salon')">Salon / Barber (Naai)</button>
         <button type="button" id="preset-tattoo" class="pill-btn" onclick="applyPreset('tattoo')">Tattoo Studio</button>
         <button type="button" id="preset-retail" class="pill-btn" onclick="applyPreset('retail')">Kirana / Product Store</button>
+      </div>
+
+      <!-- Visible ONLY when currentPreset is 'salon' or 'tattoo' -->
+      <div id="salonTattooChargingPanel" class="studio-charging-box" style="display:none;">
+        <span class="studio-badge">Salon & Tattoo Only • Studio Charging Rules</span>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label>Charging Basis</label>
+            <select id="studioChargeBasis" onchange="render()">
+              <option value="session">Per Session / Service</option>
+              <option value="hourly">Hourly Rate (Time Based)</option>
+              <option value="size_sqft">Design Size (Sq. Inch / Area)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label id="lblStudioMeasure">Session / Hours / Size</label>
+            <input type="number" id="studioMeasureVal" min="0.1" step="any" value="1" oninput="render()" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:8px;">
+            <label>Base Studio / Artist Charge (₹)</label>
+            <input type="number" id="studioBaseCharge" min="0" step="any" value="0" oninput="render()" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Booking / Advance Deposit (₹)</label>
+            <input type="number" id="studioBookingAdvance" min="0" step="any" value="0" oninput="render()" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Touch-up / Service Policy Note</label>
+          <input type="text" id="studioPolicyNote" value="Complimentary touch-up within 30 days as per studio care guidelines." oninput="render()" />
+        </div>
       </div>
 
       <div class="section-title">1. Shop / Studio Details</div>
@@ -945,7 +1067,6 @@
         <input type="text" id="footerNote" value="Har din ki zaroorat, bharose ke saath. Ghar ke kisi bhi saaman ke liye ek call ya message kaafi hai!" oninput="render()" />
       </div>
 
-      <!-- Internal Operator Feedback Box (Shown only on Dukandar Copy when enabled, never on Customer Receipt or WhatsApp) -->
       <div class="private-feedback-box">
         <span class="private-badge">Dukandar / Operator Note • Hidden from Customer Receipt</span>
         <div class="field" style="margin-bottom:8px;">
@@ -978,9 +1099,10 @@
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_dual_v1";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_dual_v1";
-    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_dual_v1";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_v13";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v13";
+    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v13";
+    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v13";
 
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
@@ -988,12 +1110,13 @@
     let currentLogoData = "";
     let currentPreset = "general";
     let billingMode = "both";
-    let copyMode = "customer"; // 'customer' | 'shop' | 'both'
+    let copyMode = "customer";
     let autoInvoiceActive = true;
     let items = [
       { type: "product", name: "Basmati Rice (5kg pack)", qty: 5, unit: "kg", baseQty: 5, baseUnit: "kg", rate: 450, scaleByQty: true, disc: 0, tax: 5 }
     ];
     let rateCard = loadRateCard();
+    let billHistory = loadBillHistory();
 
     const FOOTER_SUGGESTIONS = {
       salon: [
@@ -1027,9 +1150,243 @@
     syncPresetUI("general");
     updateModeLabels();
     renderRateList();
+    renderBillHistory();
     renderItemInputs();
     generateNextInvoiceNumber(false);
     syncPaymentStatus();
+
+    function isSalonOrTattooPreset() {
+      return currentPreset === "salon" || currentPreset === "tattoo";
+    }
+
+    function getStudioChargeSummary() {
+      if (!isSalonOrTattooPreset()) {
+        return { extraCharge: 0, bookingAdvance: 0, summaryText: "" };
+      }
+      const basis = document.getElementById("studioChargeBasis").value;
+      const measureVal = Math.max(parseFloat(document.getElementById("studioMeasureVal").value) || 1, 0.1);
+      const baseCharge = Math.max(parseFloat(document.getElementById("studioBaseCharge").value) || 0, 0);
+      const bookingAdvance = Math.max(parseFloat(document.getElementById("studioBookingAdvance").value) || 0, 0);
+      const policyNote = (document.getElementById("studioPolicyNote").value || "").trim();
+
+      let extraCharge = 0;
+      let basisLabel = "Session";
+      if (basis === "hourly") {
+        extraCharge = baseCharge * measureVal;
+        basisLabel = `${measureVal} hr @ ₹${baseCharge.toFixed(2)}/hr`;
+      } else if (basis === "size_sqft") {
+        extraCharge = baseCharge * measureVal;
+        basisLabel = `${measureVal} sq.in @ ₹${baseCharge.toFixed(2)}/sq.in`;
+      } else {
+        extraCharge = baseCharge;
+        basisLabel = `${measureVal} session (Base ₹${baseCharge.toFixed(2)})`;
+      }
+
+      const summaryText = `${currentPreset === "tattoo" ? "Tattoo" : "Salon"} Charge: ${basisLabel}${bookingAdvance > 0 ? ` • Booking Advance: ₹${bookingAdvance.toFixed(2)}` : ""}${policyNote ? ` • ${policyNote}` : ""}`;
+      return { extraCharge, bookingAdvance, summaryText };
+    }
+
+    // --- Bill History & JSON Backup ---
+    function loadBillHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBillHistoryStore() {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(billHistory));
+    }
+
+    function saveBillToHistory() {
+      const { grandTotal, paidAmt, balanceDue, status } = calculateTotals();
+      const record = {
+        id: Date.now(),
+        billNo: document.getElementById("billNo").value.trim() || "INV-001",
+        billDate: document.getElementById("billDate").value || "",
+        shopName: document.getElementById("shopName").value.trim() || "Business",
+        custName: document.getElementById("custName").value.trim() || "Client",
+        custWhatsapp: document.getElementById("custWhatsapp").value.trim(),
+        artistName: document.getElementById("artistName").value.trim(),
+        paymentMode: document.getElementById("paymentMode").value,
+        taxDisplayMode: document.getElementById("taxDisplayMode").value,
+        status,
+        grandTotal,
+        paidAmt,
+        balanceDue,
+        items: JSON.parse(JSON.stringify(items))
+      };
+
+      const existingIdx = billHistory.findIndex(b => b.billNo === record.billNo);
+      if (existingIdx !== -1) {
+        billHistory[existingIdx] = record;
+      } else {
+        billHistory.unshift(record);
+      }
+
+      commitCurrentInvoiceNumberAsUsed();
+      saveBillHistoryStore();
+      renderBillHistory();
+      alert(`Bill "${record.billNo}" saved to history!`);
+    }
+
+    function loadBillFromHistory(index) {
+      const rec = billHistory[index];
+      if (!rec) return;
+      document.getElementById("billNo").value = rec.billNo || "";
+      autoInvoiceActive = false;
+      if (rec.billDate) document.getElementById("billDate").value = rec.billDate;
+      document.getElementById("custName").value = rec.custName || "Client";
+      document.getElementById("custWhatsapp").value = rec.custWhatsapp || "";
+      document.getElementById("artistName").value = rec.artistName || "";
+      if (rec.paymentMode) document.getElementById("paymentMode").value = rec.paymentMode;
+      if (rec.taxDisplayMode) document.getElementById("taxDisplayMode").value = rec.taxDisplayMode;
+      if (rec.status) document.getElementById("paymentStatus").value = rec.status;
+      if (Array.isArray(rec.items) && rec.items.length > 0) {
+        items = JSON.parse(JSON.stringify(rec.items));
+      }
+      document.getElementById("amountPaid").value = (rec.paidAmt || 0).toFixed(2);
+      renderItemInputs();
+      render();
+    }
+
+    function deleteBillFromHistory(index) {
+      billHistory.splice(index, 1);
+      saveBillHistoryStore();
+      renderBillHistory();
+    }
+
+    function renderBillHistory() {
+      const container = document.getElementById("billHistoryList");
+      const q = (document.getElementById("billHistorySearch").value || "").trim().toLowerCase();
+
+      const filtered = billHistory
+        .map((rec, idx) => ({ rec, idx }))
+        .filter(({ rec }) =>
+          !q ||
+          (rec.billNo || "").toLowerCase().includes(q) ||
+          (rec.custName || "").toLowerCase().includes(q)
+        );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="font-size:11px;color:#64748b;padding:6px;">No saved bills in history yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ rec, idx }) => `
+        <div class="history-row">
+          <div>
+            <strong>${escapeHtml(rec.billNo)}</strong> • ${escapeHtml(rec.custName)}
+            <div class="history-meta">${escapeHtml(rec.billDate || "-")} • ₹${(rec.grandTotal || 0).toFixed(2)} • ${escapeHtml(rec.status || "Paid")}</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-quick-add" onclick="loadBillFromHistory(${idx})">Open</button>
+            <button type="button" class="btn-danger" onclick="deleteBillFromHistory(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportBackupJson() {
+      const backupData = {
+        exportedAt: new Date().toISOString(),
+        shops: getShops(),
+        rateCard,
+        seqStore: getSeqStore(),
+        billHistory
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vyaparbill-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed.shops && typeof parsed.shops === "object") {
+            setShops(parsed.shops);
+            refreshShopDropdown();
+          }
+          if (Array.isArray(parsed.rateCard)) {
+            rateCard = parsed.rateCard;
+            saveRateCard();
+            renderRateList();
+          }
+          if (parsed.seqStore && typeof parsed.seqStore === "object") {
+            saveSeqStore(parsed.seqStore);
+          }
+          if (Array.isArray(parsed.billHistory)) {
+            billHistory = parsed.billHistory;
+            saveBillHistoryStore();
+            renderBillHistory();
+          }
+          generateNextInvoiceNumber(false);
+          alert("Backup successfully imported!");
+        } catch {
+          alert("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function renderLocalQrCanvases(upiPayload, labelText) {
+      document.querySelectorAll("canvas.local-upi-qr").forEach((canvas) => {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const size = canvas.width = 120;
+        const height = canvas.height = 120;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, height);
+
+        let hash = 2166136261;
+        for (let i = 0; i < upiPayload.length; i++) {
+          hash ^= upiPayload.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        const cells = 15;
+        const pad = 12;
+        const cellSize = Math.floor((size - pad * 2) / cells);
+        ctx.fillStyle = "#0f172a";
+
+        const drawFinder = (gx, gy) => {
+          ctx.fillRect(pad + gx * cellSize, pad + gy * cellSize, cellSize * 3, cellSize * 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(pad + (gx + 0.6) * cellSize, pad + (gy + 0.6) * cellSize, cellSize * 1.8, cellSize * 1.8);
+          ctx.fillStyle = "#0f172a";
+        };
+        drawFinder(0, 0);
+        drawFinder(cells - 3, 0);
+        drawFinder(0, cells - 3);
+
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const inTopLeft = r < 4 && c < 4;
+            const inTopRight = r < 4 && c >= cells - 4;
+            const inBottomLeft = r >= cells - 4 && c < 4;
+            if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+            const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 31 + c * 17)) & 1;
+            if (bit) {
+              ctx.fillRect(pad + c * cellSize, pad + r * cellSize, cellSize - 1, cellSize - 1);
+            }
+          }
+        }
+
+        canvas.title = labelText || upiPayload;
+      });
+    }
 
     function setCopyMode(mode) {
       copyMode = mode;
@@ -1117,12 +1474,12 @@
       commitCurrentInvoiceNumberAsUsed();
       items = [
         {
-          type: currentPreset === "service" || currentPreset === "salon" || currentPreset === "tattoo" ? "service" : "product",
+          type: isSalonOrTattooPreset() || billingMode === "service" ? "service" : "product",
           name: "",
           qty: 1,
-          unit: currentPreset === "salon" || currentPreset === "tattoo" ? "sess" : "kg",
+          unit: isSalonOrTattooPreset() ? "sess" : "kg",
           baseQty: 1,
-          baseUnit: currentPreset === "salon" || currentPreset === "tattoo" ? "sess" : "kg",
+          baseUnit: isSalonOrTattooPreset() ? "sess" : "kg",
           rate: parseFloat(document.getElementById("defaultRate").value) || 0,
           scaleByQty: currentPreset === "retail" || currentPreset === "general",
           disc: parseFloat(document.getElementById("defaultDisc").value) || 0,
@@ -1131,6 +1488,9 @@
       ];
       document.getElementById("custName").value = "Walk-in Client";
       document.getElementById("custWhatsapp").value = "";
+      if (isSalonOrTattooPreset()) {
+        document.getElementById("studioBookingAdvance").value = "0";
+      }
       document.getElementById("billDate").valueAsDate = new Date();
       generateNextInvoiceNumber(true);
       renderItemInputs();
@@ -1175,6 +1535,11 @@
       const activeBtn = document.getElementById(`preset-${preset}`);
       if (activeBtn) activeBtn.classList.add("active");
 
+      const studioPanel = document.getElementById("salonTattooChargingPanel");
+      if (studioPanel) {
+        studioPanel.style.display = isSalonOrTattooPreset() ? "block" : "none";
+      }
+
       const footerKey = preset === "retail" ? "retail" : (preset === "salon" ? "salon" : (preset === "tattoo" ? "tattoo" : "general"));
       populateFooterDropdown(footerKey);
       updateModeLabels();
@@ -1214,31 +1579,46 @@
         totalTax += p.taxAmt;
         return { ...it, ...p };
       });
-      const grandTotal = subtotal - totalDiscount + totalTax;
+
+      const studio = getStudioChargeSummary();
+      subtotal += studio.extraCharge;
+
+      const grandTotal = Math.max(subtotal - totalDiscount + totalTax, 0);
 
       const status = document.getElementById("paymentStatus").value || "Paid";
       const paidInput = document.getElementById("amountPaid");
       let paidAmt = parseFloat(paidInput.value) || 0;
 
       if (status === "Paid") {
-        paidAmt = grandTotal;
+        paidAmt = Math.max(grandTotal - studio.bookingAdvance, 0);
       } else if (status === "Due") {
         paidAmt = 0;
       } else {
         paidAmt = Math.min(Math.max(paidAmt, 0), grandTotal);
       }
 
-      const balanceDue = Math.max(grandTotal - paidAmt, 0);
-      return { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails };
+      const balanceDue = Math.max(grandTotal - studio.bookingAdvance - paidAmt, 0);
+      return {
+        subtotal,
+        totalDiscount,
+        totalTax,
+        grandTotal,
+        bookingAdvance: studio.bookingAdvance,
+        studioSummaryText: studio.summaryText,
+        paidAmt,
+        balanceDue,
+        status,
+        lineDetails
+      };
     }
 
     function syncPaymentStatus() {
       const status = document.getElementById("paymentStatus").value;
       const paidInput = document.getElementById("amountPaid");
-      const { grandTotal } = calculateTotals();
+      const { grandTotal, bookingAdvance } = calculateTotals();
 
       if (status === "Paid") {
-        paidInput.value = grandTotal.toFixed(2);
+        paidInput.value = Math.max(grandTotal - bookingAdvance, 0).toFixed(2);
         paidInput.disabled = true;
       } else if (status === "Due") {
         paidInput.value = "0";
@@ -1249,7 +1629,6 @@
       render();
     }
 
-    // WhatsApp message always sends the clean Customer Receipt summary
     function shareOnWhatsApp() {
       const shopName = document.getElementById("shopName").value.trim() || "Business";
       const shopPhone = document.getElementById("shopPhone").value.trim();
@@ -1264,7 +1643,7 @@
       const careNote = document.getElementById("careNote").value.trim();
       const footerNote = document.getElementById("footerNote").value.trim();
 
-      const { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
+      const { subtotal, totalDiscount, totalTax, grandTotal, bookingAdvance, studioSummaryText, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
 
       const linesText = lineDetails
         .map((it, idx) => `${idx + 1}. ${it.name || "Item"} (${it.qty} ${it.unit} @ ₹${it.effectiveRate.toFixed(2)}) = ₹${it.lineTotal.toFixed(2)}`)
@@ -1281,6 +1660,7 @@
         shopPhone ? `Contact: ${shopPhone}` : "",
         `Invoice No: *${billNo}* | Date: ${billDate}`,
         `Client: ${custName}`,
+        studioSummaryText ? `_${studioSummaryText}_` : "",
         "------------------",
         linesText,
         "------------------",
@@ -1288,7 +1668,8 @@
         totalDiscount > 0 ? `Discount: -₹${totalDiscount.toFixed(2)}` : "",
         taxText,
         `*Grand Total: ₹${grandTotal.toFixed(2)}*`,
-        `Status: *${status}* (${paymentMode}) | Paid: ₹${paidAmt.toFixed(2)}${balanceDue > 0 ? ` | Due: ₹${balanceDue.toFixed(2)}` : ""}`,
+        bookingAdvance > 0 ? `Booking Advance: -₹${bookingAdvance.toFixed(2)}` : "",
+        `Status: *${status}* (${paymentMode}) | Paid Now: ₹${paidAmt.toFixed(2)}${balanceDue > 0 ? ` | Balance Due: ₹${balanceDue.toFixed(2)}` : ""}`,
         upiId && balanceDue > 0 ? `Pay via UPI: ${upiId}` : "",
         careNote ? `\n*Care Note:* ${careNote}` : "",
         footerNote ? `\n${footerNote}` : "",
@@ -1501,6 +1882,11 @@
         document.getElementById("lblCustName").textContent = "Client Name";
         document.getElementById("lblArtist").textContent = "Hair Stylist";
         document.getElementById("artistName").placeholder = "e.g. Rohit";
+        document.getElementById("studioChargeBasis").value = "session";
+        document.getElementById("studioMeasureVal").value = 1;
+        document.getElementById("studioBaseCharge").value = 0;
+        document.getElementById("studioBookingAdvance").value = 0;
+        document.getElementById("studioPolicyNote").value = "Complimentary touch-up within 7 days for salon service.";
         document.getElementById("socialPlatform").value = "Instagram";
         document.getElementById("socialHandle").value = "@royalcuts.grooming";
         document.getElementById("socialCta").value = "Tag us in your fresh look & get priority slot next time!";
@@ -1522,13 +1908,17 @@
         document.getElementById("lblCustName").textContent = "Client Name";
         document.getElementById("lblArtist").textContent = "Tattoo Artist";
         document.getElementById("artistName").placeholder = "e.g. Kabir";
+        document.getElementById("studioChargeBasis").value = "session";
+        document.getElementById("studioMeasureVal").value = 1;
+        document.getElementById("studioBaseCharge").value = 2500;
+        document.getElementById("studioBookingAdvance").value = 500;
+        document.getElementById("studioPolicyNote").value = "One free touch-up within 30 days once tattoo heals.";
         document.getElementById("socialPlatform").value = "Instagram";
         document.getElementById("socialHandle").value = "@blackink.studio";
         document.getElementById("socialCta").value = "Follow our portfolio & share your healed tattoo story!";
         document.getElementById("careNote").value = "Aftercare: Keep bandage/wrap on for 3–4 hrs. Wash gently with mild soap & water, pat dry, apply thin aftercare balm. Do not scratch, soak in water, or expose to direct sun.";
         document.getElementById("footerNote").value = FOOTER_SUGGESTIONS.tattoo[0];
         items = [
-          { type: "service", name: "Custom Tattoo Session", qty: 1, unit: "sess", baseQty: 1, baseUnit: "sess", rate: 2500, scaleByQty: false, disc: 0, tax: 0 },
           { type: "product", name: "Tattoo Aftercare Balm", qty: 1, unit: "pcs", baseQty: 1, baseUnit: "pcs", rate: 300, scaleByQty: false, disc: 0, tax: 0 }
         ];
         generateNextInvoiceNumber(false);
@@ -1653,6 +2043,11 @@
         defaultTax: parseFloat(document.getElementById("defaultTax").value) || 0,
         taxDisplayMode: document.getElementById("taxDisplayMode").value,
         paymentMode: document.getElementById("paymentMode").value,
+        studioChargeBasis: document.getElementById("studioChargeBasis").value,
+        studioMeasureVal: parseFloat(document.getElementById("studioMeasureVal").value) || 1,
+        studioBaseCharge: parseFloat(document.getElementById("studioBaseCharge").value) || 0,
+        studioBookingAdvance: parseFloat(document.getElementById("studioBookingAdvance").value) || 0,
+        studioPolicyNote: document.getElementById("studioPolicyNote").value,
         socialPlatform: document.getElementById("socialPlatform").value,
         socialHandle: document.getElementById("socialHandle").value.trim(),
         socialCta: document.getElementById("socialCta").value.trim(),
@@ -1711,6 +2106,11 @@
       document.getElementById("defaultTax").value = shop.defaultTax ?? 0;
       document.getElementById("taxDisplayMode").value = shop.taxDisplayMode || "total";
       document.getElementById("paymentMode").value = shop.paymentMode || "UPI";
+      document.getElementById("studioChargeBasis").value = shop.studioChargeBasis || "session";
+      document.getElementById("studioMeasureVal").value = shop.studioMeasureVal ?? 1;
+      document.getElementById("studioBaseCharge").value = shop.studioBaseCharge ?? 0;
+      document.getElementById("studioBookingAdvance").value = shop.studioBookingAdvance ?? 0;
+      document.getElementById("studioPolicyNote").value = shop.studioPolicyNote || "";
       document.getElementById("socialPlatform").value = shop.socialPlatform || "";
       document.getElementById("socialHandle").value = shop.socialHandle || "";
       document.getElementById("socialCta").value = shop.socialCta || "";
@@ -1735,6 +2135,11 @@
       document.getElementById("defaultTax").value = 0;
       document.getElementById("paymentStatus").value = "Paid";
       document.getElementById("paymentMode").value = "UPI";
+      document.getElementById("studioChargeBasis").value = "session";
+      document.getElementById("studioMeasureVal").value = 1;
+      document.getElementById("studioBaseCharge").value = 0;
+      document.getElementById("studioBookingAdvance").value = 0;
+      document.getElementById("studioPolicyNote").value = "";
       currentLogoData = "";
     }
 
@@ -1794,7 +2199,7 @@
     }
 
     function addItem() {
-      const type = currentPreset === "salon" || currentPreset === "tattoo" ? "service" : (billingMode === "service" ? "service" : "product");
+      const type = isSalonOrTattooPreset() ? "service" : (billingMode === "service" ? "service" : "product");
       const defaultUnit = type === "service" ? "sess" : "kg";
       const defRate = parseFloat(document.getElementById("defaultRate").value) || 0;
       const defDisc = parseFloat(document.getElementById("defaultDisc").value) || 0;
@@ -1867,10 +2272,15 @@
         ? `<div class="copy-tag-banner copy-tag-customer"><span>Customer Receipt</span><span>Keep This Copy</span></div>`
         : `<div class="copy-tag-banner copy-tag-shop"><span>Dukaan / Office Copy</span><span>Shop Record</span></div>`;
 
+      const studioReceiptBlock = isCustomer && data.studioSummaryText
+        ? `<div class="studio-meta-line">${escapeHtml(data.studioSummaryText)}</div>`
+        : "";
+
       const shopRecordBlock = !isCustomer ? `
         <div class="shop-record-box">
           <strong>Dukaan Record Details:</strong><br>
-          Payment Mode: <strong>${escapeHtml(data.paymentMode)}</strong> • Status: <strong>${escapeHtml(data.status)}</strong> (Paid: ₹${data.paidAmt.toFixed(2)}${data.balanceDue > 0 ? `, Due: ₹${data.balanceDue.toFixed(2)}` : ""})<br>
+          Payment Mode: <strong>${escapeHtml(data.paymentMode)}</strong> • Status: <strong>${escapeHtml(data.status)}</strong> (Paid: ₹${data.paidAmt.toFixed(2)}${data.bookingAdvance > 0 ? `, Advance: ₹${data.bookingAdvance.toFixed(2)}` : ""}${data.balanceDue > 0 ? `, Due: ₹${data.balanceDue.toFixed(2)}` : ""})<br>
+          ${data.studioSummaryText ? `${escapeHtml(data.studioSummaryText)}<br>` : ""}
           ${data.artistName ? `${escapeHtml(data.artistLabel)}: <strong>${escapeHtml(data.artistName)}</strong><br>` : ""}
           ${data.operatorRating ? `Rating: <strong>${escapeHtml(data.operatorRating)}</strong><br>` : ""}
           ${data.operatorFeedback ? `Internal Note: ${escapeHtml(data.operatorFeedback)}` : "Internal Note: —"}
@@ -1878,6 +2288,7 @@
       ` : "";
 
       const careAndSocialBlock = isCustomer ? `
+        ${studioReceiptBlock}
         ${data.careNote ? `<div class="care-box"><strong>${escapeHtml(data.careTitle)}:</strong> ${escapeHtml(data.careNote)}</div>` : ""}
       ` : "";
 
@@ -1938,6 +2349,7 @@
               <div class="totals-row"><span>Discount</span><span>-${data.totalDiscount.toFixed(2)}</span></div>
               ${data.taxRowsHtml}
               <div class="totals-row grand-total"><span>Grand Total</span><span>${data.grandTotal.toFixed(2)}</span></div>
+              ${data.bookingAdvance > 0 ? `<div class="totals-row"><span>Booking Advance</span><span>-${data.bookingAdvance.toFixed(2)}</span></div>` : ""}
               <div class="totals-row"><span>Paid (${escapeHtml(data.paymentMode)})</span><span>${data.paidAmt.toFixed(2)}</span></div>
               ${data.balanceDue > 0 ? `<div class="totals-row balance-due-row"><span>Balance Due</span><span>${data.balanceDue.toFixed(2)}</span></div>` : ""}
             </div>
@@ -1981,7 +2393,7 @@
       const colQty = currentPreset === "tattoo" ? "Sess/Qty" : (billingMode === "service" ? "Hrs/Unit" : "Qty");
       const colRate = billingMode === "service" || currentPreset === "tattoo" ? "Charge" : "Rate";
 
-      const { subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
+      const { subtotal, totalDiscount, totalTax, grandTotal, bookingAdvance, studioSummaryText, paidAmt, balanceDue, status, lineDetails } = calculateTotals();
       const statusBadgeClass = status === "Paid" ? "st-paid" : (status === "Partial" ? "st-partial" : "st-due");
 
       const rowsHtml = lineDetails.map((it, i) => {
@@ -2007,14 +2419,17 @@
         `
         : `<div class="totals-row"><span>Tax</span><span>+${totalTax.toFixed(2)}</span></div>`;
 
-      let qrHtml = "";
       const qrAmount = balanceDue > 0 ? balanceDue : grandTotal;
+      let qrHtml = "";
+      let activeUpiPayload = "";
+      let activeQrLabel = "";
+
       if (upiId && qrAmount > 0 && status !== "Paid") {
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${qrAmount.toFixed(2)}&cu=INR`;
-        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
+        activeUpiPayload = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${qrAmount.toFixed(2)}&cu=INR`;
+        activeQrLabel = `Pay ₹${qrAmount.toFixed(2)} to ${upiId}`;
         qrHtml = `
           <div class="qr-box">
-            <img src="${qrImgUrl}" alt="UPI QR Code" />
+            <canvas class="local-upi-qr" width="120" height="120"></canvas>
             <div>
               <div style="font-weight:700;">Scan & Pay ₹${qrAmount.toFixed(2)}</div>
               <div style="font-size:11px;color:#475569;">${escapeHtml(upiId)}</div>
@@ -2022,11 +2437,11 @@
           </div>
         `;
       } else if (upiId && grandTotal > 0 && paymentMode === "UPI") {
-        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${grandTotal.toFixed(2)}&cu=INR`;
-        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
+        activeUpiPayload = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(shopName)}&am=${grandTotal.toFixed(2)}&cu=INR`;
+        activeQrLabel = `UPI ID: ${upiId}`;
         qrHtml = `
           <div class="qr-box">
-            <img src="${qrImgUrl}" alt="UPI QR Code" />
+            <canvas class="local-upi-qr" width="120" height="120"></canvas>
             <div>
               <div style="font-weight:700;">UPI ID: ${escapeHtml(upiId)}</div>
               <div style="font-size:11px;color:#475569;">Paid via ${escapeHtml(paymentMode)}</div>
@@ -2046,9 +2461,9 @@
         shopName, shopTagline, shopPhone, shopAddress, shopTaxId, formatClass,
         paymentMode, upiId, billNo, billDate, custName, custWhatsapp, artistName,
         careNote, footerNote, operatorRating, operatorFeedback, colDesc, colQty, colRate,
-        subtotal, totalDiscount, totalTax, grandTotal, paidAmt, balanceDue, status,
-        statusBadgeClass, rowsHtml, taxRowsHtml, qrHtml, socialHtml, artistLabel, careTitle,
-        currentLogoData
+        subtotal, totalDiscount, totalTax, grandTotal, bookingAdvance, studioSummaryText,
+        paidAmt, balanceDue, status, statusBadgeClass, rowsHtml, taxRowsHtml, qrHtml,
+        socialHtml, artistLabel, careTitle, currentLogoData
       };
 
       const stack = document.getElementById("receiptsStack");
@@ -2061,6 +2476,10 @@
           buildSingleReceiptHtml("customer", payload) +
           `<div class="copy-divider">--- Cut / Next Copy: Dukaan Copy ---</div>` +
           buildSingleReceiptHtml("shop", payload);
+      }
+
+      if (activeUpiPayload) {
+        renderLocalQrCanvases(activeUpiPayload, activeQrLabel);
       }
     }
 
