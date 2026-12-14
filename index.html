@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill Studio — Salon & Tattoo Charging + Dual Receipt</title>
+  <title>VyaparBill Studio — Repeat Clients, Daily CSV & Dual Receipt Suite</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -152,10 +152,10 @@
 
     .container {
       display: grid;
-      grid-template-columns: 555px 1fr;
+      grid-template-columns: 560px 1fr;
       gap: 20px;
       padding: 20px;
-      max-width: 1680px;
+      max-width: 1690px;
       margin: 0 auto;
     }
 
@@ -222,7 +222,6 @@
       gap: 8px;
     }
 
-    /* Salon & Tattoo Exclusive Charging Box */
     .studio-charging-box {
       background: #fdf4ff;
       border: 1px solid #e879f9;
@@ -268,6 +267,15 @@
     }
 
     .shop-bar select { flex: 1; }
+
+    .repeat-client-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #16a34a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
 
     .history-box {
       background: var(--surface-soft);
@@ -777,7 +785,7 @@
   <header>
     <div class="brand-title">
       <h1>VyaparBill Studio</h1>
-      <span class="brand-pill">Salon & Tattoo Ready</span>
+      <span class="brand-pill">Repeat Clients + Daily CSV</span>
     </div>
     <div class="actions">
       <button class="btn-secondary" onclick="startNewBill()">New Bill</button>
@@ -801,11 +809,28 @@
         <button class="btn-danger" onclick="deleteSelectedShop()">Del</button>
       </div>
 
-      <div class="section-title">Saved Bills History (Local Record)</div>
+      <div class="section-title">Repeat Customers & Same-Qty Repeat</div>
+      <div class="repeat-client-box">
+        <div class="grid-2" style="margin-bottom:6px;">
+          <select id="repeatClientSelect" onchange="applyRepeatClientProfile(false)">
+            <option value="">-- Select Repeat Customer --</option>
+          </select>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="btn-success" style="padding:6px 8px;font-size:11px;flex:1;" onclick="saveCurrentClientProfile()">+ Save Client</button>
+            <button type="button" class="btn-repeat" style="padding:6px 8px;font-size:11px;" title="Load client & repeat last items in exact same quantity" onclick="applyRepeatClientProfile(true)">↻ Same Qty Repeat</button>
+          </div>
+        </div>
+        <div class="hint-text" style="margin-top:0;">
+          Repeat customer chunne par naam, WhatsApp, artist/staff, aur payment mode auto-fill hoga; <strong>↻ Same Qty Repeat</strong> se pichhla maal same quantity mein aayega, aur aap kisi bhi field ko alag se badal bhi sakte hain.
+        </div>
+      </div>
+
+      <div class="section-title">Saved Bills History & Daily Excel (CSV)</div>
       <div class="history-box">
-        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
           <button type="button" class="btn-success" style="padding:6px 10px;font-size:11.5px;white-space:nowrap;" onclick="saveBillToHistory()">+ Save Current Bill</button>
-          <input type="text" id="billHistorySearch" placeholder="Search bill no or client..." oninput="renderBillHistory()" style="padding:6px 8px;font-size:12px;" />
+          <button type="button" class="btn-primary" style="padding:6px 10px;font-size:11.5px;white-space:nowrap;" onclick="exportDailyCsv()">Export Daily CSV</button>
+          <input type="text" id="billHistorySearch" placeholder="Search bill no or client..." oninput="renderBillHistory()" style="padding:6px 8px;font-size:12px;flex:1;min-width:140px;" />
         </div>
         <div id="billHistoryList" class="history-list"></div>
       </div>
@@ -818,7 +843,6 @@
         <button type="button" id="preset-retail" class="pill-btn" onclick="applyPreset('retail')">Kirana / Product Store</button>
       </div>
 
-      <!-- Visible ONLY when currentPreset is 'salon' or 'tattoo' -->
       <div id="salonTattooChargingPanel" class="studio-charging-box" style="display:none;">
         <span class="studio-badge">Salon & Tattoo Only • Studio Charging Rules</span>
         <div class="grid-2">
@@ -1099,10 +1123,11 @@
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_v13";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v13";
-    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v13";
-    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v13";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_v14";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v14";
+    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v14";
+    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v14";
+    const CLIENTS_STORAGE_KEY = "vyaparbill_repeat_clients_v14";
 
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
@@ -1117,6 +1142,7 @@
     ];
     let rateCard = loadRateCard();
     let billHistory = loadBillHistory();
+    let repeatClients = loadRepeatClients();
 
     const FOOTER_SUGGESTIONS = {
       salon: [
@@ -1147,6 +1173,7 @@
 
     document.getElementById("billDate").valueAsDate = new Date();
     refreshShopDropdown();
+    refreshRepeatClientDropdown();
     syncPresetUI("general");
     updateModeLabels();
     renderRateList();
@@ -1154,6 +1181,86 @@
     renderItemInputs();
     generateNextInvoiceNumber(false);
     syncPaymentStatus();
+
+    // --- Repeat Clients & Same-Quantity Repeat ---
+    function loadRepeatClients() {
+      try {
+        const raw = localStorage.getItem(CLIENTS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRepeatClientsStore() {
+      localStorage.setItem(CLIENTS_STORAGE_KEY, JSON.stringify(repeatClients));
+    }
+
+    function saveCurrentClientProfile() {
+      const custName = (document.getElementById("custName").value || "").trim();
+      const custWhatsapp = (document.getElementById("custWhatsapp").value || "").trim();
+      if (!custName || custName === "Walk-in Client") {
+        return alert("Please enter a specific Client Name before saving as a repeat client.");
+      }
+
+      const profile = {
+        custName,
+        custWhatsapp,
+        artistName: (document.getElementById("artistName").value || "").trim(),
+        paymentMode: document.getElementById("paymentMode").value || "UPI",
+        lastItems: JSON.parse(JSON.stringify(items))
+      };
+
+      const idx = repeatClients.findIndex(
+        c => c.custName.toLowerCase() === custName.toLowerCase() && (!custWhatsapp || c.custWhatsapp === custWhatsapp)
+      );
+
+      if (idx !== -1) {
+        repeatClients[idx] = profile;
+      } else {
+        repeatClients.unshift(profile);
+      }
+
+      saveRepeatClientsStore();
+      refreshRepeatClientDropdown(custName);
+      alert(`Saved repeat client "${custName}" with current items & quantities!`);
+    }
+
+    function refreshRepeatClientDropdown(selectedName = "") {
+      const select = document.getElementById("repeatClientSelect");
+      select.innerHTML = `<option value="">-- Select Repeat Customer (${repeatClients.length}) --</option>`;
+      repeatClients.forEach((c, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${c.custName}${c.custWhatsapp ? ` (${c.custWhatsapp})` : ""}`;
+        if (selectedName && c.custName.toLowerCase() === selectedName.toLowerCase()) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function applyRepeatClientProfile(repeatSameQtyItems) {
+      const idxStr = document.getElementById("repeatClientSelect").value;
+      if (idxStr === "") return;
+      const profile = repeatClients[parseInt(idxStr, 10)];
+      if (!profile) return;
+
+      document.getElementById("custName").value = profile.custName || "";
+      document.getElementById("custWhatsapp").value = profile.custWhatsapp || "";
+      if (profile.artistName) document.getElementById("artistName").value = profile.artistName;
+      if (profile.paymentMode) document.getElementById("paymentMode").value = profile.paymentMode;
+
+      if (repeatSameQtyItems && Array.isArray(profile.lastItems) && profile.lastItems.length > 0) {
+        items = JSON.parse(JSON.stringify(profile.lastItems)).map(it => ({
+          ...it,
+          qty: clampQtyToLimits(it.qty, it.unit || "kg")
+        }));
+        renderItemInputs();
+      }
+
+      render();
+    }
 
     function isSalonOrTattooPreset() {
       return currentPreset === "salon" || currentPreset === "tattoo";
@@ -1186,7 +1293,7 @@
       return { extraCharge, bookingAdvance, summaryText };
     }
 
-    // --- Bill History & JSON Backup ---
+    // --- Bill History, Daily CSV & JSON Backup ---
     function loadBillHistory() {
       try {
         const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
@@ -1202,15 +1309,20 @@
 
     function saveBillToHistory() {
       const { grandTotal, paidAmt, balanceDue, status } = calculateTotals();
+      const custName = document.getElementById("custName").value.trim() || "Client";
+      const custWhatsapp = document.getElementById("custWhatsapp").value.trim();
+      const artistName = document.getElementById("artistName").value.trim();
+      const paymentMode = document.getElementById("paymentMode").value;
+
       const record = {
         id: Date.now(),
         billNo: document.getElementById("billNo").value.trim() || "INV-001",
         billDate: document.getElementById("billDate").value || "",
         shopName: document.getElementById("shopName").value.trim() || "Business",
-        custName: document.getElementById("custName").value.trim() || "Client",
-        custWhatsapp: document.getElementById("custWhatsapp").value.trim(),
-        artistName: document.getElementById("artistName").value.trim(),
-        paymentMode: document.getElementById("paymentMode").value,
+        custName,
+        custWhatsapp,
+        artistName,
+        paymentMode,
         taxDisplayMode: document.getElementById("taxDisplayMode").value,
         status,
         grandTotal,
@@ -1226,10 +1338,81 @@
         billHistory.unshift(record);
       }
 
+      // Automatically remember named/WhatsApp client for faster repeat billing
+      if (custName && custName !== "Walk-in Client") {
+        const cIdx = repeatClients.findIndex(
+          c => c.custName.toLowerCase() === custName.toLowerCase() && (!custWhatsapp || c.custWhatsapp === custWhatsapp)
+        );
+        const clientEntry = {
+          custName,
+          custWhatsapp,
+          artistName,
+          paymentMode,
+          lastItems: JSON.parse(JSON.stringify(items))
+        };
+        if (cIdx !== -1) repeatClients[cIdx] = clientEntry;
+        else repeatClients.unshift(clientEntry);
+        saveRepeatClientsStore();
+        refreshRepeatClientDropdown();
+      }
+
       commitCurrentInvoiceNumberAsUsed();
       saveBillHistoryStore();
       renderBillHistory();
       alert(`Bill "${record.billNo}" saved to history!`);
+    }
+
+    function exportDailyCsv() {
+      const selectedDate = document.getElementById("billDate").value;
+      const dailyBills = billHistory.filter((rec) => !selectedDate || rec.billDate === selectedDate);
+
+      if (dailyBills.length === 0) {
+        return alert(
+          selectedDate
+            ? `No saved bills found in history for ${selectedDate}. First click "+ Save Current Bill".`
+            : "No saved bills found in history to export."
+        );
+      }
+
+      const headers = [
+        "Date",
+        "Invoice_No",
+        "Shop_Name",
+        "Client_Name",
+        "WhatsApp_No",
+        "Payment_Mode",
+        "Payment_Status",
+        "Grand_Total",
+        "Paid_Amount",
+        "Balance_Due"
+      ];
+
+      const escapeCsvCell = (val) => {
+        const str = String(val ?? "").replace(/"/g, '""');
+        return `"${str}"`;
+      };
+
+      const rows = dailyBills.map((rec) => [
+        escapeCsvCell(rec.billDate || selectedDate || ""),
+        escapeCsvCell(rec.billNo || ""),
+        escapeCsvCell(rec.shopName || ""),
+        escapeCsvCell(rec.custName || ""),
+        escapeCsvCell(rec.custWhatsapp || ""),
+        escapeCsvCell(rec.paymentMode || ""),
+        escapeCsvCell(rec.status || ""),
+        escapeCsvCell((parseFloat(rec.grandTotal) || 0).toFixed(2)),
+        escapeCsvCell((parseFloat(rec.paidAmt) || 0).toFixed(2)),
+        escapeCsvCell((parseFloat(rec.balanceDue) || 0).toFixed(2))
+      ].join(","));
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vyaparbill-daily-${selectedDate || new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function loadBillFromHistory(index) {
@@ -1295,7 +1478,8 @@
         shops: getShops(),
         rateCard,
         seqStore: getSeqStore(),
-        billHistory
+        billHistory,
+        repeatClients
       };
       const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1329,6 +1513,11 @@
             billHistory = parsed.billHistory;
             saveBillHistoryStore();
             renderBillHistory();
+          }
+          if (Array.isArray(parsed.repeatClients)) {
+            repeatClients = parsed.repeatClients;
+            saveRepeatClientsStore();
+            refreshRepeatClientDropdown();
           }
           generateNextInvoiceNumber(false);
           alert("Backup successfully imported!");
@@ -1486,6 +1675,7 @@
           tax: parseFloat(document.getElementById("defaultTax").value) || 0
         }
       ];
+      document.getElementById("repeatClientSelect").value = "";
       document.getElementById("custName").value = "Walk-in Client";
       document.getElementById("custWhatsapp").value = "";
       if (isSalonOrTattooPreset()) {
