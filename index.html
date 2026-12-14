@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VyaparBill Studio — Repeat Clients, Daily CSV & Dual Receipt Suite</title>
+  <title>VyaparBill Studio — Customer Receipt & Shop Receipt Suite</title>
   <style>
     :root {
       --accent: #1d4ed8;
@@ -1092,7 +1092,7 @@
       </div>
 
       <div class="private-feedback-box">
-        <span class="private-badge">Dukandar / Operator Note • Hidden from Customer Receipt</span>
+        <span class="private-badge">Shop Receipt / Operator Note • Hidden from Customer Receipt</span>
         <div class="field" style="margin-bottom:8px;">
           <label>Shop / Billing Feedback Rating</label>
           <select id="operatorRating" onchange="render()">
@@ -1103,8 +1103,8 @@
           </select>
         </div>
         <div class="field" style="margin-bottom:0;">
-          <label>Private Feedback / Dukandar Record Note</label>
-          <textarea id="operatorFeedback" placeholder="Dukandar ka feedback ya internal record note yahan likhein..." oninput="render()"></textarea>
+          <label>Private Feedback / Shop Record Note</label>
+          <textarea id="operatorFeedback" placeholder="Shop feedback ya internal record note yahan likhein..." oninput="render()"></textarea>
         </div>
       </div>
     </div>
@@ -1114,7 +1114,7 @@
         <strong style="font-size:13px;">Receipt View & Print Copy:</strong>
         <div class="copy-pills">
           <button type="button" id="copy-customer" class="pill-btn active" onclick="setCopyMode('customer')">Customer Receipt</button>
-          <button type="button" id="copy-shop" class="pill-btn" onclick="setCopyMode('shop')">Dukaan Copy</button>
+          <button type="button" id="copy-shop" class="pill-btn" onclick="setCopyMode('shop')">Shop Receipt</button>
           <button type="button" id="copy-both" class="pill-btn" onclick="setCopyMode('both')">Both Copies (2-in-1)</button>
         </div>
       </div>
@@ -1123,11 +1123,11 @@
   </div>
 
   <script>
-    const SHOP_STORAGE_KEY = "vyaparbill_shops_v14";
-    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v14";
-    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v14";
-    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v14";
-    const CLIENTS_STORAGE_KEY = "vyaparbill_repeat_clients_v14";
+    const SHOP_STORAGE_KEY = "vyaparbill_shops_v15";
+    const RATE_STORAGE_KEY = "vyaparbill_ratecard_v15";
+    const SEQ_STORAGE_KEY = "vyaparbill_invoice_seq_v15";
+    const HISTORY_STORAGE_KEY = "vyaparbill_bills_history_v15";
+    const CLIENTS_STORAGE_KEY = "vyaparbill_repeat_clients_v15";
 
     const MIN_QTY_KG = 0.001;
     const MAX_QTY_KG = 10000;
@@ -1182,7 +1182,6 @@
     generateNextInvoiceNumber(false);
     syncPaymentStatus();
 
-    // --- Repeat Clients & Same-Quantity Repeat ---
     function loadRepeatClients() {
       try {
         const raw = localStorage.getItem(CLIENTS_STORAGE_KEY);
@@ -1293,7 +1292,6 @@
       return { extraCharge, bookingAdvance, summaryText };
     }
 
-    // --- Bill History, Daily CSV & JSON Backup ---
     function loadBillHistory() {
       try {
         const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
@@ -1338,7 +1336,6 @@
         billHistory.unshift(record);
       }
 
-      // Automatically remember named/WhatsApp client for faster repeat billing
       if (custName && custName !== "Walk-in Client") {
         const cIdx = repeatClients.findIndex(
           c => c.custName.toLowerCase() === custName.toLowerCase() && (!custWhatsapp || c.custWhatsapp === custWhatsapp)
@@ -2460,7 +2457,7 @@
       const isCustomer = variant === "customer";
       const copyBanner = isCustomer
         ? `<div class="copy-tag-banner copy-tag-customer"><span>Customer Receipt</span><span>Keep This Copy</span></div>`
-        : `<div class="copy-tag-banner copy-tag-shop"><span>Dukaan / Office Copy</span><span>Shop Record</span></div>`;
+        : `<div class="copy-tag-banner copy-tag-shop"><span>Shop Receipt</span><span>Shop Record</span></div>`;
 
       const studioReceiptBlock = isCustomer && data.studioSummaryText
         ? `<div class="studio-meta-line">${escapeHtml(data.studioSummaryText)}</div>`
@@ -2468,7 +2465,7 @@
 
       const shopRecordBlock = !isCustomer ? `
         <div class="shop-record-box">
-          <strong>Dukaan Record Details:</strong><br>
+          <strong>Shop Receipt Details:</strong><br>
           Payment Mode: <strong>${escapeHtml(data.paymentMode)}</strong> • Status: <strong>${escapeHtml(data.status)}</strong> (Paid: ₹${data.paidAmt.toFixed(2)}${data.bookingAdvance > 0 ? `, Advance: ₹${data.bookingAdvance.toFixed(2)}` : ""}${data.balanceDue > 0 ? `, Due: ₹${data.balanceDue.toFixed(2)}` : ""})<br>
           ${data.studioSummaryText ? `${escapeHtml(data.studioSummaryText)}<br>` : ""}
           ${data.artistName ? `${escapeHtml(data.artistLabel)}: <strong>${escapeHtml(data.artistName)}</strong><br>` : ""}
@@ -2486,7 +2483,7 @@
         <div>${escapeHtml(data.footerNote)}</div>
         ${data.socialHtml}
       ` : `
-        <div>Dukaan Copy — For accounting & record keeping.</div>
+        <div>Shop Receipt — For accounting & record keeping.</div>
       `;
 
       return `
@@ -2506,7 +2503,7 @@
               </div>
             </div>
             <div class="inv-meta">
-              <span class="inv-badge">${isCustomer ? "CUSTOMER RECEIPT" : "DUKAAN COPY"}</span><br>
+              <span class="inv-badge">${isCustomer ? "CUSTOMER RECEIPT" : "SHOP RECEIPT"}</span><br>
               <strong>No:</strong> ${escapeHtml(data.billNo)}<br>
               <strong>Date:</strong> ${escapeHtml(data.billDate || "-")}<br>
               <span class="status-pill ${data.statusBadgeClass}">${escapeHtml(data.status)} • ${escapeHtml(data.paymentMode)}</span>
@@ -2550,7 +2547,7 @@
               ${isCustomer ? data.qrHtml : ""}
               ${footerLeftExtra}
             </div>
-            <div class="sign-box">___________________<br>${isCustomer ? "Authorized Sign" : (data.artistName ? escapeHtml(data.artistName) : "Dukaan Sign")}</div>
+            <div class="sign-box">___________________<br>${isCustomer ? "Authorized Sign" : (data.artistName ? escapeHtml(data.artistName) : "Authorized Sign")}</div>
           </div>
         </div>
       `;
@@ -2664,7 +2661,7 @@
       } else {
         stack.innerHTML =
           buildSingleReceiptHtml("customer", payload) +
-          `<div class="copy-divider">--- Cut / Next Copy: Dukaan Copy ---</div>` +
+          `<div class="copy-divider">--- Cut / Next Copy: Shop Receipt ---</div>` +
           buildSingleReceiptHtml("shop", payload);
       }
 
